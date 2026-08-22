@@ -3,6 +3,7 @@ import Header from '@/components/header';
 import SubTabBar from '@/components/sub-tab-bar';
 import { inquirySubTabs } from '@/lib/inquiry-sub-tabs';
 import InquiryClient from './_components/inquiry-client';
+import HomeFooter from '@/app/_components/home-footer';
 
 export const metadata: Metadata = {
   title: 'Inquiry | HYPE WEDDING',
@@ -21,13 +22,16 @@ export default async function InquiryPage({
     <div
       style={{
         minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
       }}
     >
       <Header brand={activeBrand} />
-      <main style={{ paddingTop: 56 }}>
+      <main style={{ paddingTop: 56, flex: 1 }}>
         <SubTabBar tabs={inquirySubTabs(activeBrand)} />
         <InquiryClient />
       </main>
+      <HomeFooter />
     </div>
   );
 }
