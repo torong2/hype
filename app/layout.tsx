@@ -6,6 +6,7 @@ import { GoogleAnalytics } from '@next/third-parties/google';
 import { cn } from '@/lib/utils';
 import NextSessionProvider from '@/components/session-provider';
 import FloatingContactButton from '@/components/floating-contact-button';
+import MetaPixel from '@/components/meta-pixel';
 const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 const pretendard = localFont({
     src: '../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2',
@@ -27,5 +28,6 @@ export default function RootLayout({ children, }: Readonly<{
         <FloatingContactButton />
       </body>
       <GoogleAnalytics gaId="G-42MJ74SYP4"/>
+      <MetaPixel />
     </html>);
 }
