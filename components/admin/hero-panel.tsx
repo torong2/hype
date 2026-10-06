@@ -242,7 +242,7 @@ export default function HeroPanel({ brand }: {
                         border: 'none',
                         backdropFilter: 'blur(4px)',
                     }}>
-                      ▲
+                      ◀
                     </button>
                     <button onClick={() => handleMove(i, 1)} disabled={i === images.length - 1} style={{
                         width: 22,
@@ -259,7 +259,7 @@ export default function HeroPanel({ brand }: {
                         border: 'none',
                         backdropFilter: 'blur(4px)',
                     }}>
-                      ▼
+                      ▶
                     </button>
                   </div>
                 </>) : (<div style={{
