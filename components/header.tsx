@@ -603,16 +603,20 @@ function HeaderInner({ brand = 'hype-wedding' }: {
                 boxShadow: '0 -4px 16px rgba(0,0,0,0.05)',
             }}>
           {([
-                { label: 'Home', href: '/', icon: <HomeNavIcon /> },
+                { label: 'Home', href: BRANDS[brand].href, icon: <HomeNavIcon /> },
                 {
                     label: 'Package',
-                    href: '/packages',
+                    href: brand === 'hype-snap' ? '/packages?brand=hype-snap' : '/packages',
                     icon: <PackageNavIcon />,
                 },
-                { label: 'Review', href: '/review', icon: <ReviewNavIcon /> },
+                {
+                    label: 'Review',
+                    href: brand === 'hype-snap' ? '/review?brand=hype-snap' : '/review',
+                    icon: <ReviewNavIcon />,
+                },
                 {
                     label: 'Inquiry',
-                    href: '/inquiry',
+                    href: brand === 'hype-snap' ? '/inquiry?brand=hype-snap' : '/inquiry',
                     icon: <InquiryNavIcon />,
                 },
                 {
