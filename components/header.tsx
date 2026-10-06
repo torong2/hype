@@ -160,6 +160,24 @@ function InquiryNavIcon() {
       <path d="m3 7 9 6 9-6"/>
     </svg>);
 }
+// 브랜드별 nav href는 "/packages" vs "/packages?brand=hype-snap"처럼 같은 경로에
+// 쿼리만 다르게 붙는 경우가 있어서, pathname만 비교하면 안 되고 href에 쿼리가
+// 있으면 현재 searchParams와도 일치하는지 같이 확인해야 활성 탭이 정확히 잡힘
+function isActiveHref(href: string, pathname: string, searchParams: URLSearchParams): boolean {
+    if (href === '#')
+        return false;
+    const [hrefPath, hrefQuery] = href.split('?');
+    if (pathname !== hrefPath)
+        return false;
+    if (!hrefQuery)
+        return true;
+    const hrefParams = new URLSearchParams(hrefQuery);
+    for (const [key, value] of hrefParams) {
+        if (searchParams.get(key) !== value)
+            return false;
+    }
+    return true;
+}
 export default function Header(props: {
     brand?: Brand;
 }) {
@@ -278,7 +296,7 @@ function HeaderInner({ brand = 'hype-wedding' }: {
                 return (<div onMouseLeave={closeNav}>
                   <nav style={{ display: 'flex', gap: 32 }}>
                     {NAV_LINKS[brand].map(({ label, href, dropdown }) => {
-                        const active = href !== '#' && pathname === href;
+                        const active = isActiveHref(href, pathname, searchParams);
                         if (dropdown) {
                             return (<div key={label} ref={(el) => {
                                     if (el)
@@ -450,7 +468,7 @@ function HeaderInner({ brand = 'hype-wedding' }: {
           
           <nav style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
             {NAV_LINKS[brand].map(({ label, href, dropdown }) => {
-                const active = href !== '#' && pathname === href;
+                const active = isActiveHref(href, pathname, searchParams);
                 const isOpen = openMobileDropdown === label;
                 if (dropdown) {
                     return (<div key={label} style={{ borderBottom: '1px solid #000' }}>
@@ -625,7 +643,7 @@ function HeaderInner({ brand = 'hype-wedding' }: {
                     onClick: () => setMenuOpen(true),
                 },
             ] as const).map((item) => {
-                const active = 'href' in item && pathname === item.href;
+                const active = 'href' in item && isActiveHref(item.href, pathname, searchParams);
                 const style: React.CSSProperties = {
                     display: 'flex',
                     flexDirection: 'column',
