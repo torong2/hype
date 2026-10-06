@@ -600,15 +600,11 @@ export default function WeddingDetail({
             <div
               className={`py-3 px-4 sm:px-6 bg-[#FAFAFA] border-t ${BORDER}`}
             >
-              <p
-                className="text-[13px] font-normal text-[#666] italic leading-[1.6] mb-[3px] last:mb-0"
-              >
+              <p className="text-[13px] font-normal text-[#666] italic leading-[1.6] mb-[3px] last:mb-0">
                 * Final price is subject to change based on current USD exchange
                 rate and does NOT include add-ons.
               </p>
-              <p
-                className="text-[13px] font-normal text-[#666] italic leading-[1.6] mb-[3px] last:mb-0"
-              >
+              <p className="text-[13px] font-normal text-[#666] italic leading-[1.6] mb-[3px] last:mb-0">
                 * SNS Upload: Hype Pig (Hype Wedding, Hype Snap) SNS,
                 Photographer SNS
               </p>
@@ -628,7 +624,7 @@ export default function WeddingDetail({
               >
                 Want to Check the price?
               </p>
-              <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-x-2 sm:gap-x-4 mb-4">
+              <div className="grid grid-cols-[1fr_auto_1fr] gap-x-2 sm:gap-x-4 mb-4">
                 <span className="row-start-1 row-span-2 col-start-2 self-center text-[15px] font-normal text-black">
                   or
                 </span>
@@ -636,7 +632,7 @@ export default function WeddingDetail({
                   onClick={() => router.push('?auth=1')}
                   variant="filled"
                   size="sm"
-                  className="row-start-2 col-start-1 justify-self-center w-[130px] sm:w-[142px] mt-3 mx-1"
+                  className="row-start-2 col-start-1 justify-self-center w-[148px] max-[408px]:w-[130px] mt-3 mx-1"
                 >
                   Login / Sign up
                 </CtaButton>
@@ -645,7 +641,7 @@ export default function WeddingDetail({
                   external
                   variant="outline"
                   size="sm"
-                  className="row-start-2 col-start-3 justify-self-center mt-3 mx-1"
+                  className="row-start-2 col-start-3 justify-self-center w-[148px] max-[408px]:w-[130px] mt-3 mx-1"
                 >
                   Submit your Inquiry
                 </CtaButton>
