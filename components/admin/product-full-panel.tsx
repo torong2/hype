@@ -437,6 +437,7 @@ function mapApiProductToForm(api: any): {
             images: pkg.images.map((i: any) => ({
               url: i.originalUrl,
               thumbUrl: i.thumbUrl,
+              blurDataUrl: i.blurDataUrl,
             })),
             partners: pkg.partners.map((pp: any) => ({
               _id: nextId(),
