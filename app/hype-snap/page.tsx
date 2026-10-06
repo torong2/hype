@@ -6,8 +6,10 @@ import Link from 'next/link';
 import { withProductNumbers } from '@/lib/product-number';
 import ProductSections from '../_components/product-sections';
 import HomeFooter from '../_components/home-footer';
+import EditorialSection from '../_components/editorial-section';
+import OurServiceSection from '@/app/service/_components/our-service-section';
 export default async function HypeSnapPage() {
-  const [jejuRaw, seoulRaw, heroRow] = await Promise.all([
+  const [jejuRaw, seoulRaw, heroRow, magazines] = await Promise.all([
     prisma.product.findMany({
       where: { section: 'Casual Photoshoot in Jeju' },
       orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
@@ -34,6 +36,16 @@ export default async function HypeSnapPage() {
     }),
     prisma.siteConfig.findUnique({
       where: { key: 'images_hero_snap' },
+    }),
+    prisma.magazine.findMany({
+      where: { published: true },
+      orderBy: [{ createdAt: 'desc' }],
+      take: 3,
+      select: {
+        id: true,
+        title: true,
+        imageUrl: true,
+      },
     }),
   ]);
   const jeju = withProductNumbers(jejuRaw);
@@ -86,6 +98,10 @@ export default async function HypeSnapPage() {
             },
           ]}
         />
+        <div className="home-service-align">
+          <OurServiceSection showHeader={false} />
+        </div>
+        <EditorialSection magazines={magazines} />
       </main>
       <HomeFooter />
     </div>
