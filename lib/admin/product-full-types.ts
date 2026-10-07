@@ -3,6 +3,8 @@ const ALLOWED_SECTIONS = new Set([
     'Photographers in Seoul',
     'Casual Photoshoot in Jeju',
     'Casual Photoshoot in Seoul',
+    'Casual Photoshoot in Gyeongju',
+    'Casual Photoshoot in Busan',
 ]);
 const ALLOWED_PARTNER_ROLES = new Set(['hmu', 'dress', 'suit', 'bouquet', 'videographer']);
 
