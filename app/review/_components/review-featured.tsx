@@ -289,16 +289,23 @@ export function Badge({
   label: string;
   tone: 'location' | 'product' | 'director';
 }) {
-  const isSeoul = /seoul/i.test(label);
   const isSnap = /snap/i.test(label);
+  const locationColors: Record<string, { background: string; color: string }> = {
+    jeju: { background: '#e3f5ef', color: '#146a53' },
+    seoul: { background: '#eef1f8', color: '#33456b' },
+    gyeongju: { background: '#f7ede3', color: '#8c5a1f' },
+    busan: { background: '#e3f1f5', color: '#1f6f8c' },
+  };
+  const matchedLocation = Object.keys(locationColors).find((key) =>
+    new RegExp(key, 'i').test(label),
+  );
   const style =
     tone === 'product'
       ? isSnap
         ? { background: '#fbf3e3', color: '#8c6a1f' }
         : { background: '#f8eef2', color: '#8c2b56' }
-      : isSeoul
-        ? { background: '#eef1f8', color: '#33456b' }
-        : { background: '#e3f5ef', color: '#146a53' };
+      : (matchedLocation && locationColors[matchedLocation]) ||
+        locationColors.jeju;
   return (
     <span
       style={{
