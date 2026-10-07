@@ -8,32 +8,26 @@ import ProductSections from '../_components/product-sections';
 import HomeFooter from '../_components/home-footer';
 import EditorialSection from '../_components/editorial-section';
 import OurServiceSection from '@/app/service/_components/our-service-section';
+// Snap은 제주/서울 외에 경주/부산도 운영함
+const SNAP_REGIONS = ['Jeju', 'Seoul', 'Gyeongju', 'Busan'];
 export default async function HypeSnapPage() {
-  const [jejuRaw, seoulRaw, heroRow, magazines] = await Promise.all([
-    prisma.product.findMany({
-      where: { section: 'Casual Photoshoot in Jeju' },
-      orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
-      take: 8,
-      select: {
-        id: true,
-        title: true,
-        imageUrl: true,
-        section: true,
-        directors: { select: { director: { select: { number: true } } } },
-      },
-    }),
-    prisma.product.findMany({
-      where: { section: 'Casual Photoshoot in Seoul' },
-      orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
-      take: 8,
-      select: {
-        id: true,
-        title: true,
-        imageUrl: true,
-        section: true,
-        directors: { select: { director: { select: { number: true } } } },
-      },
-    }),
+  const [regionResults, heroRow, magazines] = await Promise.all([
+    Promise.all(
+      SNAP_REGIONS.map((region) =>
+        prisma.product.findMany({
+          where: { section: `Casual Photoshoot in ${region}` },
+          orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
+          take: 8,
+          select: {
+            id: true,
+            title: true,
+            imageUrl: true,
+            section: true,
+            directors: { select: { director: { select: { number: true } } } },
+          },
+        }),
+      ),
+    ),
     prisma.siteConfig.findUnique({
       where: { key: 'images_hero_snap' },
     }),
@@ -48,8 +42,10 @@ export default async function HypeSnapPage() {
       },
     }),
   ]);
-  const jeju = withProductNumbers(jejuRaw);
-  const seoul = withProductNumbers(seoulRaw);
+  const regionSections = SNAP_REGIONS.map((region, i) => ({
+    title: `Casual Photoshoot in ${region}`,
+    products: withProductNumbers(regionResults[i]),
+  }));
   const heroImages: string[] = (() => {
     try {
       const parsed: unknown = JSON.parse(heroRow?.value ?? '[]');
@@ -86,18 +82,7 @@ export default async function HypeSnapPage() {
           </div>
         </HeroCarousel>
 
-        <ProductSections
-          sections={[
-            {
-              title: 'Casual Photoshoot in Jeju',
-              products: jeju,
-            },
-            {
-              title: 'Casual Photoshoot in Seoul',
-              products: seoul,
-            },
-          ]}
-        />
+        <ProductSections sections={regionSections} />
         <div className="home-service-align">
           <OurServiceSection showHeader={false} />
         </div>
