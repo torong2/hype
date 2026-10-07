@@ -9,662 +9,930 @@ import HeaderActionButtons from '@/components/header-action-buttons';
 import { useSession, signOut } from 'next-auth/react';
 import { useIsMobile } from '@/hooks/useIsMobile';
 const BRANDS = {
-    'hype-wedding': {
-        label: 'HYPE WEDDING',
-        description: 'Wedding Photography',
-        href: '/',
-    },
-    'hype-snap': {
-        label: 'HYPE SNAP',
-        description: 'Casual Photoshoot',
-        href: '/hype-snap',
-    },
+  'hype-wedding': {
+    label: 'HYPE WEDDING',
+    description: 'Wedding Photography',
+    href: '/',
+  },
+  'hype-snap': {
+    label: 'HYPE SNAP',
+    description: 'Casual Photoshoot',
+    href: '/hype-snap',
+  },
 } as const;
 type Brand = keyof typeof BRANDS;
-const NAV_LINKS: Record<Brand, {
+const NAV_LINKS: Record<
+  Brand,
+  {
     label: string;
     href: string;
     dropdown?: {
-        label: string;
-        href: string;
-        indent?: boolean;
+      label: string;
+      href: string;
+      indent?: boolean;
     }[];
-}[]> = {
-    'hype-wedding': [
-        { label: 'Home', href: '/' },
-        { label: 'About Us', href: '/about' },
+  }[]
+> = {
+  'hype-wedding': [
+    { label: 'Home', href: '/' },
+    { label: 'About Us', href: '/about' },
+    {
+      label: 'Service',
+      href: '/service',
+      dropdown: [
+        { label: 'What We Offer', href: '/service' },
+        { label: 'Packages', href: '/packages' },
         {
-            label: 'Service',
-            href: '/service',
-            dropdown: [
-                { label: 'What We Offer', href: '/service' },
-                { label: 'Packages', href: '/packages' },
-                {
-                    label: '• Jeju',
-                    href: '/products?section=Photographers%20in%20Jeju',
-                    indent: true,
-                },
-                {
-                    label: '• Seoul',
-                    href: '/products?section=Photographers%20in%20Seoul',
-                    indent: true,
-                },
-            ],
+          label: '• Jeju',
+          href: '/products?section=Photographers%20in%20Jeju',
+          indent: true,
         },
-        { label: 'Editorial', href: '/editorial' },
-        { label: 'Reviews', href: '/review' },
         {
-            label: 'Inquiry',
-            href: '/inquiry',
-            dropdown: [
-                { label: 'Inquiry', href: '/inquiry' },
-                { label: 'Booking Process', href: '/booking-process' },
-                { label: 'FAQ', href: '/faq' },
-                { label: 'Partnership', href: '/partnership' },
-            ],
+          label: '• Seoul',
+          href: '/products?section=Photographers%20in%20Seoul',
+          indent: true,
         },
-    ],
-    'hype-snap': [
-        { label: 'Home', href: '/hype-snap' },
-        { label: 'About Us', href: '/about?brand=hype-snap' },
+      ],
+    },
+    { label: 'Editorial', href: '/editorial' },
+    { label: 'Reviews', href: '/review' },
+    {
+      label: 'Inquiry',
+      href: '/inquiry',
+      dropdown: [
+        { label: 'Inquiry', href: '/inquiry' },
+        { label: 'Booking Process', href: '/booking-process' },
+        { label: 'FAQ', href: '/faq' },
+        { label: 'Partnership', href: '/partnership' },
+      ],
+    },
+  ],
+  'hype-snap': [
+    { label: 'Home', href: '/hype-snap' },
+    { label: 'About Us', href: '/about?brand=hype-snap' },
+    {
+      label: 'Service',
+      href: '/service?brand=hype-snap',
+      dropdown: [
+        { label: 'Packages', href: '/packages?brand=hype-snap' },
         {
-            label: 'Service',
-            href: '/service?brand=hype-snap',
-            dropdown: [
-                { label: 'What We Offer', href: '/service?brand=hype-snap' },
-                { label: 'Packages', href: '/packages?brand=hype-snap' },
-                {
-                    label: '• Jeju',
-                    href: '/products?section=Casual%20Photoshoot%20in%20Jeju',
-                    indent: true,
-                },
-                {
-                    label: '• Seoul',
-                    href: '/products?section=Casual%20Photoshoot%20in%20Seoul',
-                    indent: true,
-                },
-            ],
+          label: '• Jeju',
+          href: '/products?section=Casual%20Photoshoot%20in%20Jeju',
+          indent: true,
         },
-        { label: 'Editorial', href: '/editorial?brand=hype-snap' },
-        { label: 'Reviews', href: '/review?brand=hype-snap' },
         {
-            label: 'Inquiry',
-            href: '/inquiry?brand=hype-snap',
-            dropdown: [
-                { label: 'Inquiry', href: '/inquiry?brand=hype-snap' },
-                { label: 'Booking Process', href: '/booking-process?brand=hype-snap' },
-                { label: 'FAQ', href: '/faq?brand=hype-snap' },
-                { label: 'Partnership', href: '/partnership?brand=hype-snap' },
-            ],
+          label: '• Seoul',
+          href: '/products?section=Casual%20Photoshoot%20in%20Seoul',
+          indent: true,
         },
-    ],
+      ],
+    },
+    { label: 'Editorial', href: '/editorial?brand=hype-snap' },
+    { label: 'Reviews', href: '/review?brand=hype-snap' },
+    {
+      label: 'Inquiry',
+      href: '/inquiry?brand=hype-snap',
+      dropdown: [
+        { label: 'Inquiry', href: '/inquiry?brand=hype-snap' },
+        { label: 'Booking Process', href: '/booking-process?brand=hype-snap' },
+        { label: 'FAQ', href: '/faq?brand=hype-snap' },
+        { label: 'Partnership', href: '/partnership?brand=hype-snap' },
+      ],
+    },
+  ],
 };
-function DropdownLink({ href, label, indent, }: {
-    href: string;
-    label: string;
-    indent?: boolean;
+function DropdownLink({
+  href,
+  label,
+  indent,
+}: {
+  href: string;
+  label: string;
+  indent?: boolean;
 }) {
-    const [hovered, setHovered] = useState(false);
-    return (<Link href={href} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} style={{
-            display: 'block',
-            padding: '14px 22px',
-            fontSize: hovered ? 14 : 13,
-            fontWeight: 700,
-            color: '#2D5A45',
-            textDecoration: 'none',
-            textTransform: 'capitalize',
-            letterSpacing: '0.5px',
-            whiteSpace: 'nowrap',
-            backgroundColor: hovered ? '#f7f7f7' : 'transparent',
-            borderLeft: hovered ? '3px solid #2D5A45' : '3px solid transparent',
-            transition: 'background-color 0.15s, font-size 0.15s, border-color 0.15s',
-            paddingLeft: (indent ? 28 : 22) - 3,
-        }}>
+  const [hovered, setHovered] = useState(false);
+  return (
+    <Link
+      href={href}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        display: 'block',
+        padding: '14px 22px',
+        fontSize: hovered ? 14 : 13,
+        fontWeight: 700,
+        color: '#2D5A45',
+        textDecoration: 'none',
+        textTransform: 'capitalize',
+        letterSpacing: '0.5px',
+        whiteSpace: 'nowrap',
+        backgroundColor: hovered ? '#f7f7f7' : 'transparent',
+        borderLeft: hovered ? '3px solid #2D5A45' : '3px solid transparent',
+        transition:
+          'background-color 0.15s, font-size 0.15s, border-color 0.15s',
+        paddingLeft: (indent ? 28 : 22) - 3,
+      }}
+    >
       {label}
-    </Link>);
+    </Link>
+  );
 }
 function HamburgerIcon() {
-    return (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-      <line x1="3" y1="6" x2="21" y2="6"/>
-      <line x1="3" y1="12" x2="21" y2="12"/>
-      <line x1="3" y1="18" x2="21" y2="18"/>
-    </svg>);
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    >
+      <line x1="3" y1="6" x2="21" y2="6" />
+      <line x1="3" y1="12" x2="21" y2="12" />
+      <line x1="3" y1="18" x2="21" y2="18" />
+    </svg>
+  );
 }
 function CloseIcon() {
-    return (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-      <line x1="18" y1="6" x2="6" y2="18"/>
-      <line x1="6" y1="6" x2="18" y2="18"/>
-    </svg>);
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    >
+      <line x1="18" y1="6" x2="6" y2="18" />
+      <line x1="6" y1="6" x2="18" y2="18" />
+    </svg>
+  );
 }
 function HomeNavIcon() {
-    return (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 10.5 12 3l9 7.5"/>
-      <path d="M5 9.5V21h14V9.5"/>
-    </svg>);
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M3 10.5 12 3l9 7.5" />
+      <path d="M5 9.5V21h14V9.5" />
+    </svg>
+  );
 }
 function ReviewNavIcon() {
-    return (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/>
-    </svg>);
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9" />
+    </svg>
+  );
 }
 function PackageNavIcon() {
-    return (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21 8 12 3 3 8l9 5 9-5Z"/>
-      <path d="M3 8v8l9 5 9-5V8"/>
-      <path d="M12 13v8"/>
-    </svg>);
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M21 8 12 3 3 8l9 5 9-5Z" />
+      <path d="M3 8v8l9 5 9-5V8" />
+      <path d="M12 13v8" />
+    </svg>
+  );
 }
 function InquiryNavIcon() {
-    return (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="5" width="18" height="14" rx="2"/>
-      <path d="m3 7 9 6 9-6"/>
-    </svg>);
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
+    </svg>
+  );
 }
 // 브랜드별 nav href는 "/packages" vs "/packages?brand=hype-snap"처럼 같은 경로에
 // 쿼리만 다르게 붙는 경우가 있어서, pathname만 비교하면 안 되고 href에 쿼리가
 // 있으면 현재 searchParams와도 일치하는지 같이 확인해야 활성 탭이 정확히 잡힘
-function isActiveHref(href: string, pathname: string, searchParams: URLSearchParams): boolean {
-    if (href === '#')
-        return false;
-    const [hrefPath, hrefQuery] = href.split('?');
-    if (pathname !== hrefPath)
-        return false;
-    if (!hrefQuery)
-        return true;
-    const hrefParams = new URLSearchParams(hrefQuery);
-    for (const [key, value] of hrefParams) {
-        if (searchParams.get(key) !== value)
-            return false;
+function isActiveHref(
+  href: string,
+  pathname: string,
+  searchParams: URLSearchParams,
+): boolean {
+  if (href === '#') return false;
+  const [hrefPath, hrefQuery] = href.split('?');
+  if (pathname !== hrefPath) return false;
+  if (!hrefQuery) return true;
+  const hrefParams = new URLSearchParams(hrefQuery);
+  for (const [key, value] of hrefParams) {
+    if (searchParams.get(key) !== value) return false;
+  }
+  return true;
+}
+export default function Header(props: { brand?: Brand }) {
+  return (
+    <Suspense fallback={<div style={{ height: 56 }} />}>
+      <HeaderInner {...props} />
+    </Suspense>
+  );
+}
+function HeaderInner({ brand = 'hype-wedding' }: { brand?: Brand }) {
+  const pathname = usePathname();
+  const [loginOpen, setLoginOpen] = useState(false);
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [toast, setToast] = useState(false);
+  const { data: session } = useSession();
+  const isMobile = useIsMobile(1055);
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const navItemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const openNav = (label: string) => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setHoveredNav(label);
+  };
+  const closeNav = () => {
+    closeTimer.current = setTimeout(() => setHoveredNav(null), 150);
+  };
+  const [openMobileDropdown, setOpenMobileDropdown] = useState<string | null>(
+    null,
+  );
+  useEffect(() => {
+    if (searchParams.get('auth') === '1') {
+      startTransition(() => setLoginOpen(true));
     }
-    return true;
-}
-export default function Header(props: {
-    brand?: Brand;
-}) {
-    return (<Suspense fallback={<div style={{ height: 56 }}/>}>
-      <HeaderInner {...props}/>
-    </Suspense>);
-}
-function HeaderInner({ brand = 'hype-wedding' }: {
-    brand?: Brand;
-}) {
-    const pathname = usePathname();
-    const [loginOpen, setLoginOpen] = useState(false);
-    const searchParams = useSearchParams();
-    const router = useRouter();
-    const [menuOpen, setMenuOpen] = useState(false);
-    const [searchOpen, setSearchOpen] = useState(false);
-    const [toast, setToast] = useState(false);
-    const { data: session } = useSession();
-    const isMobile = useIsMobile(1055);
-    const [hoveredNav, setHoveredNav] = useState<string | null>(null);
-    const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const navItemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
-    const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-    const [notifOpen, setNotifOpen] = useState(false);
-    const containerRef = useRef<HTMLDivElement>(null);
-    const openNav = (label: string) => {
-        if (closeTimer.current)
-            clearTimeout(closeTimer.current);
-        setHoveredNav(label);
-    };
-    const closeNav = () => {
-        closeTimer.current = setTimeout(() => setHoveredNav(null), 150);
-    };
-    const [openMobileDropdown, setOpenMobileDropdown] = useState<string | null>(null);
-    useEffect(() => {
-        if (searchParams.get('auth') === '1') {
-            startTransition(() => setLoginOpen(true));
-        }
-    }, [searchParams]);
-    useEffect(() => {
-        setMenuOpen(false);
+  }, [searchParams]);
+  useEffect(() => {
+    setMenuOpen(false);
+    setProfileMenuOpen(false);
+    setNotifOpen(false);
+  }, [pathname]);
+  function handleSignout() {
+    signOut();
+    setToast(true);
+    setTimeout(() => setToast(false), 3000);
+  }
+  function handleSignClick() {
+    if (session) {
+      setProfileMenuOpen((v) => !v);
+      setNotifOpen(false);
+    } else {
+      setLoginOpen(true);
+    }
+  }
+  function handleNotifToggle() {
+    setNotifOpen((v) => !v);
+    setProfileMenuOpen(false);
+  }
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
         setProfileMenuOpen(false);
         setNotifOpen(false);
-    }, [pathname]);
-    function handleSignout() {
-        signOut();
-        setToast(true);
-        setTimeout(() => setToast(false), 3000);
+      }
     }
-    function handleSignClick() {
-        if (session) {
-            setProfileMenuOpen((v) => !v);
-            setNotifOpen(false);
-        }
-        else {
-            setLoginOpen(true);
-        }
-    }
-    function handleNotifToggle() {
-        setNotifOpen((v) => !v);
-        setProfileMenuOpen(false);
-    }
-    useEffect(() => {
-        function handleClickOutside(e: MouseEvent) {
-            if (containerRef.current &&
-                !containerRef.current.contains(e.target as Node)) {
-                setProfileMenuOpen(false);
-                setNotifOpen(false);
-            }
-        }
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
-    return (<>
-      <header style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            zIndex: 100,
-            height: 56,
-            backgroundColor: '#fff',
-            borderBottom: '1px solid white',
-        }}>
-        <div style={{
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+  return (
+    <>
+      <header
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 100,
+          height: 56,
+          backgroundColor: '#fff',
+          borderBottom: '1px solid white',
+        }}
+      >
+        <div
+          style={{
             padding: '0 40px',
             height: '100%',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-        }}>
-          
+          }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            {(Object.keys(BRANDS) as Brand[]).map((b, i) => (<div key={b} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                {i > 0 && (<span style={{ color: '#000', fontSize: 14, fontWeight: 300 }}>
+            {(Object.keys(BRANDS) as Brand[]).map((b, i) => (
+              <div
+                key={b}
+                style={{ display: 'flex', alignItems: 'center', gap: 10 }}
+              >
+                {i > 0 && (
+                  <span
+                    style={{ color: '#000', fontSize: 14, fontWeight: 300 }}
+                  >
                     |
-                  </span>)}
-                <Link href={BRANDS[b].href} style={{
-                fontSize: isMobile ? 13 : 16,
-                fontWeight: 800,
-                letterSpacing: '1px',
-                textTransform: 'uppercase',
-                color: brand === b ? '#000' : '#bbb',
-                textDecoration: 'none',
-                cursor: 'pointer',
-            }}>
+                  </span>
+                )}
+                <Link
+                  href={BRANDS[b].href}
+                  style={{
+                    fontSize: isMobile ? 13 : 16,
+                    fontWeight: 800,
+                    letterSpacing: '1px',
+                    textTransform: 'uppercase',
+                    color: brand === b ? (b === 'hype-snap' ? '#055085' : '#000') : '#bbb',
+                    textDecoration: 'none',
+                    cursor: 'pointer',
+                  }}
+                >
                   {BRANDS[b].label}
                 </Link>
-              </div>))}
+              </div>
+            ))}
           </div>
 
-          
           {!isMobile &&
             (() => {
-                const allDropdownGroups = NAV_LINKS[brand].filter((i) => i.dropdown);
-                return (<div onMouseLeave={closeNav}>
+              const allDropdownGroups = NAV_LINKS[brand].filter(
+                (i) => i.dropdown,
+              );
+              return (
+                <div onMouseLeave={closeNav}>
                   <nav style={{ display: 'flex', gap: 32 }}>
                     {NAV_LINKS[brand].map(({ label, href, dropdown }) => {
-                        const active = isActiveHref(href, pathname, searchParams);
-                        if (dropdown) {
-                            return (<div key={label} ref={(el) => {
-                                    if (el)
-                                        navItemRefs.current.set(label, el);
-                                }} onMouseEnter={() => openNav(label)} style={{ display: 'flex', alignItems: 'center' }}>
-                            <Link href={href} style={{
-                                    position: 'relative',
-                                    fontSize: 14,
-                                    fontWeight: active ? 600 : 'bold',
-                                    color: hoveredNav === label ? '#2D5A45' : '#000',
-                                    padding: '4px 0',
-                                    display: 'inline-block',
-                                    textDecoration: 'none',
-                                    transition: 'color 0.15s',
-                                }}>
-                              {label}
-                              {(hoveredNav !== null
-                                    ? hoveredNav === label
-                                    : active) && (<span style={{
-                                        position: 'absolute',
-                                        bottom: -2,
-                                        left: 0,
-                                        right: 0,
-                                        height: 1.5,
-                                        background: hoveredNav === label ? '#2D5A45' : '#000',
-                                    }}/>)}
-                            </Link>
-                          </div>);
-                        }
-                        return (<Link key={label} href={href} onMouseEnter={() => openNav(label)} style={{
+                      const active = isActiveHref(href, pathname, searchParams);
+                      if (dropdown) {
+                        return (
+                          <div
+                            key={label}
+                            ref={(el) => {
+                              if (el) navItemRefs.current.set(label, el);
+                            }}
+                            onMouseEnter={() => openNav(label)}
+                            style={{ display: 'flex', alignItems: 'center' }}
+                          >
+                            <Link
+                              href={href}
+                              style={{
+                                position: 'relative',
                                 fontSize: 14,
                                 fontWeight: active ? 600 : 'bold',
-                                color: hoveredNav === label ? '#2D5A45' : '#000',
-                                position: 'relative',
+                                color:
+                                  hoveredNav === label ? '#2D5A45' : '#000',
                                 padding: '4px 0',
                                 display: 'inline-block',
+                                textDecoration: 'none',
                                 transition: 'color 0.15s',
-                            }}>
-                          {label}
-                          {(hoveredNav !== null
+                              }}
+                            >
+                              {label}
+                              {(hoveredNav !== null
                                 ? hoveredNav === label
-                                : active) && (<span style={{
+                                : active) && (
+                                <span
+                                  style={{
                                     position: 'absolute',
                                     bottom: -2,
                                     left: 0,
                                     right: 0,
                                     height: 1.5,
-                                    background: hoveredNav === label ? '#2D5A45' : '#000',
-                                }}/>)}
-                        </Link>);
+                                    background:
+                                      hoveredNav === label ? '#2D5A45' : '#000',
+                                  }}
+                                />
+                              )}
+                            </Link>
+                          </div>
+                        );
+                      }
+                      return (
+                        <Link
+                          key={label}
+                          href={href}
+                          onMouseEnter={() => openNav(label)}
+                          style={{
+                            fontSize: 14,
+                            fontWeight: active ? 600 : 'bold',
+                            color: hoveredNav === label ? '#2D5A45' : '#000',
+                            position: 'relative',
+                            padding: '4px 0',
+                            display: 'inline-block',
+                            transition: 'color 0.15s',
+                          }}
+                        >
+                          {label}
+                          {(hoveredNav !== null
+                            ? hoveredNav === label
+                            : active) && (
+                            <span
+                              style={{
+                                position: 'absolute',
+                                bottom: -2,
+                                left: 0,
+                                right: 0,
+                                height: 1.5,
+                                background:
+                                  hoveredNav === label ? '#2D5A45' : '#000',
+                              }}
+                            />
+                          )}
+                        </Link>
+                      );
                     })}
                   </nav>
-                  
+
                   {hoveredNav !== null &&
-                        allDropdownGroups
-                            .filter((group) => group.label === hoveredNav)
-                            .map((group) => {
-                            const el = navItemRefs.current.get(group.label);
-                            const left = el ? el.getBoundingClientRect().left : 0;
-                            return (<div key={group.label} className="header-dropdown" onMouseEnter={() => {
-                                    if (closeTimer.current)
-                                        clearTimeout(closeTimer.current);
-                                }} onMouseLeave={closeNav} style={{
-                                    position: 'fixed',
-                                    top: 47,
-                                    left,
-                                    width: 'fit-content',
-                                    minWidth: 180,
-                                    zIndex: 99,
-                                    backgroundColor: '#fff',
-                                    borderRadius: 6,
-                                    boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
-                                    overflow: 'hidden',
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                }}>
-                            {group.dropdown!.map(({ label: dLabel, href: dHref, indent }, i) => (<div key={dLabel} style={{
-                                        borderTop: i === 0 ? 'none' : '1px solid #eee',
-                                    }}>
-                                  <DropdownLink href={dHref} label={dLabel} indent={indent}/>
-                                </div>))}
-                          </div>);
-                        })}
-                </div>);
+                    allDropdownGroups
+                      .filter((group) => group.label === hoveredNav)
+                      .map((group) => {
+                        const el = navItemRefs.current.get(group.label);
+                        const left = el ? el.getBoundingClientRect().left : 0;
+                        return (
+                          <div
+                            key={group.label}
+                            className="header-dropdown"
+                            onMouseEnter={() => {
+                              if (closeTimer.current)
+                                clearTimeout(closeTimer.current);
+                            }}
+                            onMouseLeave={closeNav}
+                            style={{
+                              position: 'fixed',
+                              top: 47,
+                              left,
+                              width: 'fit-content',
+                              minWidth: 180,
+                              zIndex: 99,
+                              backgroundColor: '#fff',
+                              borderRadius: 6,
+                              boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
+                              overflow: 'hidden',
+                              display: 'flex',
+                              flexDirection: 'column',
+                            }}
+                          >
+                            {group.dropdown!.map(
+                              ({ label: dLabel, href: dHref, indent }, i) => (
+                                <div
+                                  key={dLabel}
+                                  style={{
+                                    borderTop:
+                                      i === 0 ? 'none' : '1px solid #eee',
+                                  }}
+                                >
+                                  <DropdownLink
+                                    href={dHref}
+                                    label={dLabel}
+                                    indent={indent}
+                                  />
+                                </div>
+                              ),
+                            )}
+                          </div>
+                        );
+                      })}
+                </div>
+              );
             })()}
 
-          
-          <div style={{
-            position: 'relative',
-            display: 'flex',
-            gap: 16,
-            alignItems: 'center',
-            color: '#000',
-        }} ref={containerRef}>
-            {!isMobile ? (<HeaderActionButtons session={session} showBell notifOpen={notifOpen} onNotifToggle={handleNotifToggle} onNotifClose={() => setNotifOpen(false)} onSearchClick={() => setSearchOpen(true)} onSignClick={handleSignClick}/>) : (<button onClick={() => setMenuOpen((v) => !v)} aria-label={menuOpen ? 'Close menu' : 'Open menu'}>
+          <div
+            style={{
+              position: 'relative',
+              display: 'flex',
+              gap: 16,
+              alignItems: 'center',
+              color: '#000',
+            }}
+            ref={containerRef}
+          >
+            {!isMobile ? (
+              <HeaderActionButtons
+                session={session}
+                showBell
+                notifOpen={notifOpen}
+                onNotifToggle={handleNotifToggle}
+                onNotifClose={() => setNotifOpen(false)}
+                onSearchClick={() => setSearchOpen(true)}
+                onSignClick={handleSignClick}
+              />
+            ) : (
+              <button
+                onClick={() => setMenuOpen((v) => !v)}
+                aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              >
                 {menuOpen ? <CloseIcon /> : <HamburgerIcon />}
-              </button>)}
-            {profileMenuOpen && !isMobile && (<div style={{
-                position: 'absolute',
-                top: '100%',
-                right: 0,
-                marginTop: 12,
-                width: 160,
-                backgroundColor: '#fff',
-                border: '1px solid #000',
-                borderRadius: 8,
-                boxShadow: '0 8px 24px rgba(0,0,0,.12)',
-                zIndex: 300,
-            }}>
-                <div onClick={() => {
-                setProfileMenuOpen(false);
-                router.push('/account');
-            }} style={{
-                padding: '12px 16px',
-                fontSize: 13,
-                cursor: 'pointer',
-            }}>
+              </button>
+            )}
+            {profileMenuOpen && !isMobile && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '100%',
+                  right: 0,
+                  marginTop: 12,
+                  width: 160,
+                  backgroundColor: '#fff',
+                  border: '1px solid #000',
+                  borderRadius: 8,
+                  boxShadow: '0 8px 24px rgba(0,0,0,.12)',
+                  zIndex: 300,
+                }}
+              >
+                <div
+                  onClick={() => {
+                    setProfileMenuOpen(false);
+                    router.push('/account');
+                  }}
+                  style={{
+                    padding: '12px 16px',
+                    fontSize: 13,
+                    cursor: 'pointer',
+                  }}
+                >
                   Change my Profile
                 </div>
-                <div onClick={() => {
-                setProfileMenuOpen(false);
-                handleSignout();
-            }} style={{
-                padding: '12px 16px',
-                fontSize: 13,
-                cursor: 'pointer',
-                borderTop: '1px solid #eee',
-            }}>
+                <div
+                  onClick={() => {
+                    setProfileMenuOpen(false);
+                    handleSignout();
+                  }}
+                  style={{
+                    padding: '12px 16px',
+                    fontSize: 13,
+                    cursor: 'pointer',
+                    borderTop: '1px solid #eee',
+                  }}
+                >
                   Sign out
                 </div>
-              </div>)}
+              </div>
+            )}
           </div>
         </div>
       </header>
 
-      
-      {isMobile && menuOpen && (<div className="mobile-drawer" style={{
-                position: 'fixed',
-                top: 56,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                zIndex: 99,
-                backgroundColor: '#fff',
-                display: 'flex',
-                flexDirection: 'column',
-                padding: '24px 24px 32px',
-                overflowY: 'auto',
-                WebkitOverflowScrolling: 'touch',
-            }}>
-          
-          <div style={{
-                display: 'flex',
-                gap: 24,
-                color: '#000',
-                marginBottom: 28,
-            }}>
-            <HeaderActionButtons session={session} showBell showSns={false} notifOpen={notifOpen} onNotifToggle={handleNotifToggle} onNotifClose={() => setNotifOpen(false)} onSearchClick={() => {
+      {isMobile && menuOpen && (
+        <div
+          className="mobile-drawer"
+          style={{
+            position: 'fixed',
+            top: 56,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 99,
+            backgroundColor: '#fff',
+            display: 'flex',
+            flexDirection: 'column',
+            padding: '24px 24px 32px',
+            overflowY: 'auto',
+            WebkitOverflowScrolling: 'touch',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              gap: 24,
+              color: '#000',
+              marginBottom: 28,
+            }}
+          >
+            <HeaderActionButtons
+              session={session}
+              showBell
+              showSns={false}
+              notifOpen={notifOpen}
+              onNotifToggle={handleNotifToggle}
+              onNotifClose={() => setNotifOpen(false)}
+              onSearchClick={() => {
                 setMenuOpen(false);
                 setSearchOpen(true);
-            }} onSignClick={() => {
-                if (session)
-                    return;
+              }}
+              onSignClick={() => {
+                if (session) return;
                 setMenuOpen(false);
                 handleSignClick();
-            }}/>
+              }}
+            />
           </div>
 
-          
           <nav style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
             {NAV_LINKS[brand].map(({ label, href, dropdown }) => {
-                const active = isActiveHref(href, pathname, searchParams);
-                const isOpen = openMobileDropdown === label;
-                if (dropdown) {
-                    return (<div key={label} style={{ borderBottom: '1px solid #000' }}>
-                    <button onClick={() => setOpenMobileDropdown(isOpen ? null : label)} style={{
-                            width: '100%',
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            fontSize: 22,
-                            fontWeight: active ? 700 : 400,
-                            color: '#000',
-                            padding: '16px 0',
-                            background: 'none',
-                            border: 'none',
-                            cursor: 'pointer',
-                            letterSpacing: '-0.3px',
-                            textAlign: 'left',
-                        }}>
-                      {label}
-                      <span className={`mobile-drawer-toggle-icon${isOpen ? ' open' : ''}`} style={{ fontSize: 16, color: '#000' }}>
-                        +
-                      </span>
-                    </button>
-                    {isOpen && (<div className="mobile-subdrawer" style={{
-                                display: 'flex',
-                                flexDirection: 'column',
-                                gap: 0,
-                                paddingBottom: 12,
-                            }}>
-                        {dropdown.map(({ label: dLabel, href: dHref }) => (<Link key={dLabel} href={dHref} onClick={() => setOpenMobileDropdown(null)} style={{
-                                    fontSize: 15,
-                                    color: '#000',
-                                    padding: '10px 0 10px 16px',
-                                    textDecoration: 'none',
-                                }}>
-                            {dLabel}
-                          </Link>))}
-                      </div>)}
-                  </div>);
-                }
-                return (<Link key={label} href={href} style={{
+              const active = isActiveHref(href, pathname, searchParams);
+              const isOpen = openMobileDropdown === label;
+              if (dropdown) {
+                return (
+                  <div key={label} style={{ borderBottom: '1px solid #000' }}>
+                    <button
+                      onClick={() =>
+                        setOpenMobileDropdown(isOpen ? null : label)
+                      }
+                      style={{
+                        width: '100%',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
                         fontSize: 22,
                         fontWeight: active ? 700 : 400,
                         color: '#000',
                         padding: '16px 0',
-                        borderBottom: '1px solid #000',
-                        textDecoration: 'none',
+                        background: 'none',
+                        border: 'none',
+                        cursor: 'pointer',
                         letterSpacing: '-0.3px',
-                    }}>
+                        textAlign: 'left',
+                      }}
+                    >
+                      {label}
+                      <span
+                        className={`mobile-drawer-toggle-icon${isOpen ? ' open' : ''}`}
+                        style={{ fontSize: 16, color: '#000' }}
+                      >
+                        +
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <div
+                        className="mobile-subdrawer"
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 0,
+                          paddingBottom: 12,
+                        }}
+                      >
+                        {dropdown.map(({ label: dLabel, href: dHref }) => (
+                          <Link
+                            key={dLabel}
+                            href={dHref}
+                            onClick={() => setOpenMobileDropdown(null)}
+                            style={{
+                              fontSize: 15,
+                              color: '#000',
+                              padding: '10px 0 10px 16px',
+                              textDecoration: 'none',
+                            }}
+                          >
+                            {dLabel}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+              return (
+                <Link
+                  key={label}
+                  href={href}
+                  style={{
+                    fontSize: 22,
+                    fontWeight: active ? 700 : 400,
+                    color: '#000',
+                    padding: '16px 0',
+                    borderBottom: '1px solid #000',
+                    textDecoration: 'none',
+                    letterSpacing: '-0.3px',
+                  }}
+                >
                   {label}
-                </Link>);
+                </Link>
+              );
             })}
           </nav>
 
-          {session && (<div style={{
-                    marginTop: 20,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 12,
-                    fontSize: 14,
-                    color: '#000',
-                }}>
-              <button onClick={() => {
-                    setMenuOpen(false);
-                    handleSignout();
-                }} style={{
-                    background: 'none',
-                    border: 'none',
-                    padding: 0,
-                    fontSize: 14,
-                    color: '#000',
-                    cursor: 'pointer',
-                }}>
+          {session && (
+            <div
+              style={{
+                marginTop: 20,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                fontSize: 14,
+                color: '#000',
+              }}
+            >
+              <button
+                onClick={() => {
+                  setMenuOpen(false);
+                  handleSignout();
+                }}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  padding: 0,
+                  fontSize: 14,
+                  color: '#000',
+                  cursor: 'pointer',
+                }}
+              >
                 Sign out
               </button>
               <span style={{ color: '#bbb' }}>|</span>
-              <Link href="/account" onClick={() => setMenuOpen(false)} style={{
-                    fontSize: 14,
-                    color: '#000',
-                    textDecoration: 'none',
-                }}>
+              <Link
+                href="/account"
+                onClick={() => setMenuOpen(false)}
+                style={{
+                  fontSize: 14,
+                  color: '#000',
+                  textDecoration: 'none',
+                }}
+              >
                 Change my Profile
               </Link>
-            </div>)}
+            </div>
+          )}
 
-          
           <div style={{ marginTop: 24, display: 'flex', gap: 20 }}>
             {[
-                {
-                    href: 'https://www.instagram.com/hypewedd_ing/',
-                    label: 'Instagram',
-                    src: '/icons/sns/instagram.svg',
-                    size: 28,
-                },
-                {
-                    href: 'https://www.tiktok.com/@hypewedd_ing',
-                    label: 'TikTok',
-                    src: '/icons/sns/tiktok.svg',
-                    size: 36,
-                },
-            ].map(({ href, label, src, size }) => (<a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: 36,
-                    height: 36,
-                }}>
-                <Image src={src} alt={label} width={size} height={size} style={{ objectFit: 'contain' }}/>
-              </a>))}
+              {
+                href: 'https://www.instagram.com/hypewedd_ing/',
+                label: 'Instagram',
+                src: '/icons/sns/instagram.svg',
+                size: 28,
+              },
+              {
+                href: 'https://www.tiktok.com/@hypewedd_ing',
+                label: 'TikTok',
+                src: '/icons/sns/tiktok.svg',
+                size: 36,
+              },
+            ].map(({ href, label, src, size }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 36,
+                  height: 36,
+                }}
+              >
+                <Image
+                  src={src}
+                  alt={label}
+                  width={size}
+                  height={size}
+                  style={{ objectFit: 'contain' }}
+                />
+              </a>
+            ))}
           </div>
-        </div>)}
+        </div>
+      )}
 
-      {searchOpen && <SearchModal onClose={() => setSearchOpen(false)}/>}
+      {searchOpen && <SearchModal onClose={() => setSearchOpen(false)} />}
 
-      {loginOpen && (<LoginModal onClose={() => {
-                setLoginOpen(false);
-                router.replace(pathname);
-            }}/>)}
+      {loginOpen && (
+        <LoginModal
+          onClose={() => {
+            setLoginOpen(false);
+            router.replace(pathname);
+          }}
+        />
+      )}
 
-      {toast && (<div style={{
-                position: 'fixed',
-                top: 72,
-                left: '50%',
-                transform: 'translateX(-50%)',
-                zIndex: 300,
-                backgroundColor: '#000',
-                color: '#fff',
-                padding: '12px 24px',
-                borderRadius: 8,
-                fontSize: 14,
-                fontWeight: 500,
-                whiteSpace: 'nowrap',
-            }}>
+      {toast && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 72,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 300,
+            backgroundColor: '#000',
+            color: '#fff',
+            padding: '12px 24px',
+            borderRadius: 8,
+            fontSize: 14,
+            fontWeight: 500,
+            whiteSpace: 'nowrap',
+          }}
+        >
           You have been logged out.
-        </div>)}
+        </div>
+      )}
 
-      
-      {isMobile && !menuOpen && (<nav style={{
-                position: 'fixed',
-                bottom: 0,
-                left: 0,
-                right: 0,
-                zIndex: 150,
-                display: 'flex',
-                justifyContent: 'space-around',
-                alignItems: 'center',
-                height: 56,
-                backgroundColor: '#fff',
-                borderTop: '1px solid #eee',
-                boxShadow: '0 -4px 16px rgba(0,0,0,0.05)',
-            }}>
-          {([
-                { label: 'Home', href: BRANDS[brand].href, icon: <HomeNavIcon /> },
-                {
-                    label: 'Package',
-                    href: brand === 'hype-snap' ? '/packages?brand=hype-snap' : '/packages',
-                    icon: <PackageNavIcon />,
-                },
-                {
-                    label: 'Review',
-                    href: brand === 'hype-snap' ? '/review?brand=hype-snap' : '/review',
-                    icon: <ReviewNavIcon />,
-                },
-                {
-                    label: 'Inquiry',
-                    href: brand === 'hype-snap' ? '/inquiry?brand=hype-snap' : '/inquiry',
-                    icon: <InquiryNavIcon />,
-                },
-                {
-                    label: 'Menu',
-                    icon: <HamburgerIcon />,
-                    onClick: () => setMenuOpen(true),
-                },
-            ] as const).map((item) => {
-                const active = 'href' in item && isActiveHref(item.href, pathname, searchParams);
-                const style: React.CSSProperties = {
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: 2,
-                    color: active ? '#000' : '#999',
-                    background: 'none',
-                    border: 'none',
-                    textDecoration: 'none',
-                    cursor: 'pointer',
-                };
-                const content = (<>
+      {isMobile && !menuOpen && (
+        <nav
+          style={{
+            position: 'fixed',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            zIndex: 150,
+            display: 'flex',
+            justifyContent: 'space-around',
+            alignItems: 'center',
+            height: 56,
+            backgroundColor: '#fff',
+            borderTop: '1px solid #eee',
+            boxShadow: '0 -4px 16px rgba(0,0,0,0.05)',
+          }}
+        >
+          {(
+            [
+              {
+                label: 'Home',
+                href: BRANDS[brand].href,
+                icon: <HomeNavIcon />,
+              },
+              {
+                label: 'Package',
+                href:
+                  brand === 'hype-snap'
+                    ? '/packages?brand=hype-snap'
+                    : '/packages',
+                icon: <PackageNavIcon />,
+              },
+              {
+                label: 'Review',
+                href:
+                  brand === 'hype-snap' ? '/review?brand=hype-snap' : '/review',
+                icon: <ReviewNavIcon />,
+              },
+              {
+                label: 'Inquiry',
+                href:
+                  brand === 'hype-snap'
+                    ? '/inquiry?brand=hype-snap'
+                    : '/inquiry',
+                icon: <InquiryNavIcon />,
+              },
+              {
+                label: 'Menu',
+                icon: <HamburgerIcon />,
+                onClick: () => setMenuOpen(true),
+              },
+            ] as const
+          ).map((item) => {
+            const active =
+              'href' in item && isActiveHref(item.href, pathname, searchParams);
+            const style: React.CSSProperties = {
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 2,
+              color: active ? '#000' : '#999',
+              background: 'none',
+              border: 'none',
+              textDecoration: 'none',
+              cursor: 'pointer',
+            };
+            const content = (
+              <>
                 {item.icon}
                 <span style={{ fontSize: 10 }}>{item.label}</span>
-              </>);
-                return 'href' in item ? (<Link key={item.label} href={item.href} style={style}>
+              </>
+            );
+            return 'href' in item ? (
+              <Link key={item.label} href={item.href} style={style}>
                 {content}
-              </Link>) : (<button key={item.label} onClick={item.onClick} style={style}>
+              </Link>
+            ) : (
+              <button key={item.label} onClick={item.onClick} style={style}>
                 {content}
-              </button>);
-            })}
-        </nav>)}
-    </>);
+              </button>
+            );
+          })}
+        </nav>
+      )}
+    </>
+  );
 }
