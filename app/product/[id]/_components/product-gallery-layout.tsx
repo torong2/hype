@@ -27,7 +27,20 @@ export default function ProductGalleryLayout({ product, section, isPackageProduc
     } | null;
 }) {
     const firstDirectorId = weddingData?.directors[0]?.id ?? null;
-    const initialPackageImages = weddingData?.packages.find((p) => p.directorId === firstDirectorId)?.images ?? [];
+    // 갤러리는 패키지가 아니라 작가(디렉터) 단위로 보여주는 게 기획 의도라, 첫 번째
+    // 디렉터의 모든 패키지 이미지를 webUrl 기준 중복제거해서 합침 (wedding-detail.tsx와 동일 로직)
+    const initialPackageImages = (() => {
+        const seen = new Set<string>();
+        const merged: NonNullable<typeof weddingData>['packages'][number]['images'] = [];
+        for (const pkg of weddingData?.packages.filter((p) => p.directorId === firstDirectorId) ?? []) {
+            for (const img of pkg.images) {
+                if (seen.has(img.webUrl)) continue;
+                seen.add(img.webUrl);
+                merged.push(img);
+            }
+        }
+        return merged;
+    })();
     const [packageImages, setPackageImages] = useState<{
         id: number;
         webUrl: string;
