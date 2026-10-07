@@ -13,7 +13,7 @@ type Director = {
 };
 function formatDirectorLabel(d: Director) {
   const categoryLabel = d.category === 'snap' ? 'Snap' : 'Wedding';
-  const locationLabel = d.location === 'Jeju' ? 'Jeju' : 'Seoul';
+  const locationLabel = d.location ?? 'Seoul';
   const num = d.number.replace('#', '').split('-')[0].padStart(2, '0');
   return `${categoryLabel} | ${locationLabel} ${num} - ${d.name}`;
 }
@@ -120,6 +120,8 @@ export default function ReviewFilters({
           <option value="">All Locations</option>
           <option value="jeju">Jeju</option>
           <option value="seoul">Seoul</option>
+          <option value="gyeongju">Gyeongju</option>
+          <option value="busan">Busan</option>
         </select>
         <select
           style={{

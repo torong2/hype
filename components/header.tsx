@@ -71,7 +71,6 @@ const NAV_LINKS: Record<Brand, {
             label: 'Service',
             href: '/service?brand=hype-snap',
             dropdown: [
-                { label: 'What We Offer', href: '/service?brand=hype-snap' },
                 { label: 'Packages', href: '/packages?brand=hype-snap' },
                 {
                     label: '• Jeju',
@@ -99,10 +98,11 @@ const NAV_LINKS: Record<Brand, {
         },
     ],
 };
-function DropdownLink({ href, label, indent, }: {
+function DropdownLink({ href, label, indent, accentColor = '#2D5A45', }: {
     href: string;
     label: string;
     indent?: boolean;
+    accentColor?: string;
 }) {
     const [hovered, setHovered] = useState(false);
     return (<Link href={href} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} style={{
@@ -110,13 +110,13 @@ function DropdownLink({ href, label, indent, }: {
             padding: '14px 22px',
             fontSize: hovered ? 14 : 13,
             fontWeight: 700,
-            color: '#2D5A45',
+            color: accentColor,
             textDecoration: 'none',
             textTransform: 'capitalize',
             letterSpacing: '0.5px',
             whiteSpace: 'nowrap',
             backgroundColor: hovered ? '#f7f7f7' : 'transparent',
-            borderLeft: hovered ? '3px solid #2D5A45' : '3px solid transparent',
+            borderLeft: hovered ? `3px solid ${accentColor}` : '3px solid transparent',
             transition: 'background-color 0.15s, font-size 0.15s, border-color 0.15s',
             paddingLeft: (indent ? 28 : 22) - 3,
         }}>
@@ -188,6 +188,7 @@ export default function Header(props: {
 function HeaderInner({ brand = 'hype-wedding' }: {
     brand?: Brand;
 }) {
+    const accentColor = brand === 'hype-snap' ? '#055085' : '#2D5A45';
     const pathname = usePathname();
     const [loginOpen, setLoginOpen] = useState(false);
     const searchParams = useSearchParams();
@@ -306,7 +307,7 @@ function HeaderInner({ brand = 'hype-wedding' }: {
                                     position: 'relative',
                                     fontSize: 14,
                                     fontWeight: active ? 600 : 'bold',
-                                    color: hoveredNav === label ? '#2D5A45' : '#000',
+                                    color: hoveredNav === label ? accentColor : '#000',
                                     padding: '4px 0',
                                     display: 'inline-block',
                                     textDecoration: 'none',
@@ -321,7 +322,7 @@ function HeaderInner({ brand = 'hype-wedding' }: {
                                         left: 0,
                                         right: 0,
                                         height: 1.5,
-                                        background: hoveredNav === label ? '#2D5A45' : '#000',
+                                        background: hoveredNav === label ? accentColor : '#000',
                                     }}/>)}
                             </Link>
                           </div>);
@@ -329,7 +330,7 @@ function HeaderInner({ brand = 'hype-wedding' }: {
                         return (<Link key={label} href={href} onMouseEnter={() => openNav(label)} style={{
                                 fontSize: 14,
                                 fontWeight: active ? 600 : 'bold',
-                                color: hoveredNav === label ? '#2D5A45' : '#000',
+                                color: hoveredNav === label ? accentColor : '#000',
                                 position: 'relative',
                                 padding: '4px 0',
                                 display: 'inline-block',
@@ -344,7 +345,7 @@ function HeaderInner({ brand = 'hype-wedding' }: {
                                     left: 0,
                                     right: 0,
                                     height: 1.5,
-                                    background: hoveredNav === label ? '#2D5A45' : '#000',
+                                    background: hoveredNav === label ? accentColor : '#000',
                                 }}/>)}
                         </Link>);
                     })}
@@ -376,7 +377,7 @@ function HeaderInner({ brand = 'hype-wedding' }: {
                             {group.dropdown!.map(({ label: dLabel, href: dHref, indent }, i) => (<div key={dLabel} style={{
                                         borderTop: i === 0 ? 'none' : '1px solid #eee',
                                     }}>
-                                  <DropdownLink href={dHref} label={dLabel} indent={indent}/>
+                                  <DropdownLink href={dHref} label={dLabel} indent={indent} accentColor={accentColor}/>
                                 </div>))}
                           </div>);
                         })}

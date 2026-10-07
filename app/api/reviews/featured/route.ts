@@ -6,7 +6,7 @@ function formatDirectorBadge(
   director: { number: string; location: string | null } | null,
 ) {
   if (!director) return null;
-  const locationLabel = director.location === 'Jeju' ? 'Jeju' : 'Seoul';
+  const locationLabel = director.location ?? 'Seoul';
   const num = director.number.replace('#', '').split('-')[0].padStart(2, '0');
   return `${locationLabel} ${num}`;
 }
