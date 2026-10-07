@@ -36,15 +36,17 @@ export default async function OfferPage({
         >
           <WhyHypeSection />
         </section>
-        <section
-          style={{
-            minHeight: '80vh',
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-        >
-          <OurServiceSection />
-        </section>
+        {activeBrand === 'hype-wedding' && (
+          <section
+            style={{
+              minHeight: '80vh',
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
+            <OurServiceSection />
+          </section>
+        )}
         <section
           style={{
             minHeight: '80vh',
