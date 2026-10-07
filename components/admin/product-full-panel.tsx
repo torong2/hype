@@ -6,10 +6,22 @@ import { moveItem } from '@/lib/admin/reorder';
 import ImageGallery from '@/app/product/[id]/_components/image-gallery';
 import WeddingDetail from '@/app/product/[id]/_components/wedding-detail';
 
-const REGIONS = [
-  { value: 'Jeju', label: 'Jeju' },
-  { value: 'Seoul', label: 'Seoul' },
-];
+// Snap은 제주/서울 외에 경주/부산도 지원하지만, Wedding은 아직 제주/서울만 운영함
+const REGIONS_BY_CATEGORY: Record<string, { value: string; label: string }[]> = {
+  wedding: [
+    { value: 'Jeju', label: 'Jeju' },
+    { value: 'Seoul', label: 'Seoul' },
+  ],
+  snap: [
+    { value: 'Jeju', label: 'Jeju' },
+    { value: 'Seoul', label: 'Seoul' },
+    { value: 'Gyeongju', label: 'Gyeongju' },
+    { value: 'Busan', label: 'Busan' },
+  ],
+};
+function regionsForCategory(category: string) {
+  return REGIONS_BY_CATEGORY[category] ?? REGIONS_BY_CATEGORY.wedding;
+}
 const CATEGORIES = [
   { value: 'wedding', label: 'Wedding' },
   { value: 'snap', label: 'Snap' },
@@ -30,6 +42,8 @@ const SECTION_GROUPS = [
   { section: 'Photographers in Seoul', label: 'Wedding · Seoul' },
   { section: 'Casual Photoshoot in Jeju', label: 'Snap · Jeju' },
   { section: 'Casual Photoshoot in Seoul', label: 'Snap · Seoul' },
+  { section: 'Casual Photoshoot in Gyeongju', label: 'Snap · Gyeongju' },
+  { section: 'Casual Photoshoot in Busan', label: 'Snap · Busan' },
 ];
 
 let idSeq = 0;
@@ -1102,7 +1116,12 @@ export default function ProductFullPanel({
               <select
                 style={inputStyle}
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
+                onChange={(e) => {
+                  const nextCategory = e.target.value;
+                  setCategory(nextCategory);
+                  const validRegions = regionsForCategory(nextCategory).map((r) => r.value);
+                  if (!validRegions.includes(region)) setRegion(validRegions[0]);
+                }}
               >
                 {CATEGORIES.map((c) => (
                   <option key={c.value} value={c.value}>
@@ -1121,7 +1140,7 @@ export default function ProductFullPanel({
               value={region}
               onChange={(e) => setRegion(e.target.value)}
             >
-              {REGIONS.map((r) => (
+              {regionsForCategory(category).map((r) => (
                 <option key={r.value} value={r.value}>
                   {r.label}
                 </option>
@@ -1467,7 +1486,12 @@ export default function ProductFullPanel({
                 <select
                   style={inputStyle}
                   value={category}
-                  onChange={(e) => setCategory(e.target.value)}
+                  onChange={(e) => {
+                  const nextCategory = e.target.value;
+                  setCategory(nextCategory);
+                  const validRegions = regionsForCategory(nextCategory).map((r) => r.value);
+                  if (!validRegions.includes(region)) setRegion(validRegions[0]);
+                }}
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c.value} value={c.value}>
@@ -1484,7 +1508,7 @@ export default function ProductFullPanel({
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
               >
-                {REGIONS.map((r) => (
+                {regionsForCategory(category).map((r) => (
                   <option key={r.value} value={r.value}>
                     {r.label}
                   </option>
