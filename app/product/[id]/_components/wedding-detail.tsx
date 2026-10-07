@@ -196,11 +196,25 @@ export default function WeddingDetail({
     () => packages.filter((p) => p.directorId === activeDirectorId),
     [packages, activeDirectorId],
   );
-  useEffect(() => {
-    onActiveImagesChange?.(activePkgs[0]?.images ?? []);
-  }, [activePkgs, onActiveImagesChange]);
   const activePackage =
     activePkgs.find((p) => p.id === activePackageId) ?? activePkgs[0];
+  // 갤러리는 패키지가 아니라 작가(디렉터) 단위로 보여주는 게 기획 의도라, 패키지별로
+  // 따로 등록된 이미지를 전부 모아 webUrl 기준 중복제거해서 하나의 갤러리로 합침
+  const directorImages = useMemo(() => {
+    const seen = new Set<string>();
+    const merged: Package['images'] = [];
+    for (const pkg of activePkgs) {
+      for (const img of pkg.images) {
+        if (seen.has(img.webUrl)) continue;
+        seen.add(img.webUrl);
+        merged.push(img);
+      }
+    }
+    return merged;
+  }, [activePkgs]);
+  useEffect(() => {
+    onActiveImagesChange?.(directorImages);
+  }, [directorImages, onActiveImagesChange]);
   const allInclusions = activePackage?.inclusions ?? [];
   const inclusions = allInclusions.filter(
     ({ inclusion }) => !inclusion.name.trim().startsWith('Note:'),
