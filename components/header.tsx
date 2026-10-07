@@ -280,7 +280,7 @@ function HeaderInner({ brand = 'hype-wedding' }: {
                 fontWeight: 800,
                 letterSpacing: '1px',
                 textTransform: 'uppercase',
-                color: brand === b ? '#000' : '#bbb',
+                color: brand === b ? (b === 'hype-snap' ? '#055085' : '#000') : '#bbb',
                 textDecoration: 'none',
                 cursor: 'pointer',
             }}>
