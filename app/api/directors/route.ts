@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-const LOCATION_MAP: Record<string, string> = { jeju: 'Jeju', seoul: 'Seoul' };
+const LOCATION_MAP: Record<string, string> = {
+    jeju: 'Jeju',
+    seoul: 'Seoul',
+    gyeongju: 'Gyeongju',
+    busan: 'Busan',
+};
 const ALLOWED_CATEGORIES = new Set(['wedding', 'snap']);
 export async function GET(request: NextRequest) {
     const location = request.nextUrl.searchParams.get('location');
