@@ -7,6 +7,7 @@ const THUMB_STEP = 72;
 type ProductImage = {
     id: number;
     url: string;
+    zoomUrl?: string;
     thumbUrl?: string | null;
     blurDataUrl?: string | null;
     order: number;
@@ -23,6 +24,7 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
                 {
                     id: 0,
                     url: mainImageUrl,
+                    zoomUrl: mainImageUrl,
                     thumbUrl: null,
                     blurDataUrl: mainBlurDataUrl ?? null,
                     description: '',
@@ -43,17 +45,21 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
         return probe.complete;
     }
     const [selected, setSelected] = useState<string | null>(allImages[0]?.url ?? null);
+    const [selectedZoomUrl, setSelectedZoomUrl] = useState<string | null>(allImages[0]?.zoomUrl ?? allImages[0]?.url ?? null);
     const [selectedBlur, setSelectedBlur] = useState<string | null>(allImages[0]?.blurDataUrl ?? null);
     const [mainLoaded, setMainLoaded] = useState(() => allImages[0] ? isCached(allImages[0].url) : false);
+    const [zoomOpen, setZoomOpen] = useState(false);
     const trackRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
         const first = allImages[0];
         setSelected(first?.url ?? null);
+        setSelectedZoomUrl(first?.zoomUrl ?? first?.url ?? null);
         setSelectedBlur(first?.blurDataUrl ?? null);
         setMainLoaded(first ? isCached(first.url) : false);
     }, [mainImageUrl, images]);
-    function selectImage(img: { url: string; blurDataUrl?: string | null }) {
+    function selectImage(img: { url: string; zoomUrl?: string; blurDataUrl?: string | null }) {
         setSelected(img.url);
+        setSelectedZoomUrl(img.zoomUrl ?? img.url);
         setSelectedBlur(img.blurDataUrl ?? null);
         setMainLoaded(isCached(img.url));
     }
@@ -96,14 +102,20 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
                     width: '100%', height: 'auto',
                     filter: 'blur(16px)', transform: 'scale(1.1)', opacity: mainLoaded ? 0 : 1, transition: 'opacity 0.2s ease-out',
                 }}/>)}
-            <Image key={selected} src={selected} alt="product" width={900} height={1200} unoptimized priority onLoad={() => setMainLoaded(true)} style={{
-                    width: '100%', height: 'auto', position: selectedBlur ? 'absolute' : 'static', inset: 0,
-                    opacity: selectedBlur && !mainLoaded ? 0 : 1, transition: 'opacity 0.2s ease-in',
-                }}/>
+            <button type="button" onClick={() => setZoomOpen(true)} aria-label="이미지 확대" className="block w-full bg-none p-0 cursor-zoom-in">
+              <Image key={selected} src={selected} alt="product" width={900} height={1200} unoptimized priority onLoad={() => setMainLoaded(true)} style={{
+                        width: '100%', height: 'auto', position: selectedBlur ? 'absolute' : 'static', inset: 0,
+                        opacity: selectedBlur && !mainLoaded ? 0 : 1, transition: 'opacity 0.2s ease-in',
+                    }}/>
+            </button>
           </>) : (<div className="w-full" style={{
                 aspectRatio: '3/4',
                 background: 'linear-gradient(110deg, rgb(236, 236, 236) 8%, rgb(221, 221, 221) 18%, rgb(236, 236, 236) 33%) 0% 0% / 200% 100%',
             }}/>)}
       </div>
+
+      {zoomOpen && selectedZoomUrl && (<div onClick={() => setZoomOpen(false)} role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 cursor-zoom-out">
+          <img src={selectedZoomUrl} alt="product zoomed" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}/>
+        </div>)}
     </div>);
 }
