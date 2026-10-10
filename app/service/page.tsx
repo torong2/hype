@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import Header from '@/components/header';
 import { SyncBrand } from '@/components/brand-context';
 import SubTabBar from '@/components/sub-tab-bar';
@@ -21,6 +22,8 @@ export default async function OfferPage({
 }) {
   const { brand } = await searchParams;
   const activeBrand = brand === 'hype-snap' ? 'hype-snap' : 'hype-wedding';
+  // Snap은 아직 Service 콘텐츠가 기획되지 않아 빈 페이지가 보이므로 Packages로 보냄
+  if (activeBrand === 'hype-snap') redirect('/packages?brand=hype-snap');
   return (
     <div
       style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}
