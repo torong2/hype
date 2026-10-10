@@ -451,6 +451,7 @@ function mapApiProductToForm(api: any): {
             priceNoSNS: pkg.isSinglePrice ? '' : String(pkg.priceNoSNS),
             images: pkg.images.map((i: any) => ({
               url: i.originalUrl,
+              webUrl: i.webUrl,
               thumbUrl: i.thumbUrl,
               blurDataUrl: i.blurDataUrl,
             })),
