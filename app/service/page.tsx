@@ -29,36 +29,38 @@ export default async function OfferPage({
       <Header brand={activeBrand} />
       <main style={{ paddingTop: 56, flex: 1 }}>
         <SubTabBar tabs={offerSubTabs(activeBrand)} />
-        <section
-          style={{
-            minHeight: '80vh',
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-        >
-          <WhyHypeSection />
-        </section>
         {activeBrand === 'hype-wedding' && (
-          <section
-            style={{
-              minHeight: '80vh',
-              display: 'flex',
-              flexDirection: 'column',
-            }}
-          >
-            <OurServiceSection />
-          </section>
+          <>
+            <section
+              style={{
+                minHeight: '80vh',
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
+              <WhyHypeSection />
+            </section>
+            <section
+              style={{
+                minHeight: '80vh',
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
+              <OurServiceSection />
+            </section>
+            <section
+              style={{
+                minHeight: '80vh',
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
+              <ShootScheduleSection />
+              <ShootDayTimelineSection />
+            </section>
+          </>
         )}
-        <section
-          style={{
-            minHeight: '80vh',
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-        >
-          <ShootScheduleSection />
-          <ShootDayTimelineSection />
-        </section>
       </main>
       <HomeFooter />
     </div>
