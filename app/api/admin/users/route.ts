@@ -2,6 +2,18 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAdminId } from '@/lib/admin-auth';
 import { prisma } from '@/lib/prisma';
 import { decrypt } from '@/lib/encryption';
+// 한 명의 값이 깨져 있어도(키 변경 전 데이터 등) 목록 전체가 500이 나지 않도록 해당 필드만 비움
+function safeDecrypt(value: string | null, userId: string, field: string): string | null {
+    if (!value)
+        return null;
+    try {
+        return decrypt(value);
+    }
+    catch {
+        console.error(`[GET /api/admin/users] decrypt failed: user=${userId} field=${field}`);
+        return null;
+    }
+}
 export async function GET(request: NextRequest) {
     const adminId = await getAdminId(request);
     if (!adminId) {
@@ -41,9 +53,9 @@ export async function GET(request: NextRequest) {
         orderBy: { createdAt: 'desc' },
     });
     const decrypted = users.map((u) => {
-        const firstName = u.firstName ? decrypt(u.firstName) : null;
-        const middleName = u.middleName ? decrypt(u.middleName) : null;
-        const lastName = u.lastName ? decrypt(u.lastName) : null;
+        const firstName = safeDecrypt(u.firstName, u.id, 'firstName');
+        const middleName = safeDecrypt(u.middleName, u.id, 'middleName');
+        const lastName = safeDecrypt(u.lastName, u.id, 'lastName');
         const fullName = [firstName, middleName, lastName].filter(Boolean).join(' ') ||
             u.name ||
             null;
@@ -53,11 +65,11 @@ export async function GET(request: NextRequest) {
             name: fullName,
             gender: u.gender,
             country: u.country,
-            phone: u.phone ? decrypt(u.phone) : null,
+            phone: safeDecrypt(u.phone, u.id, 'phone'),
             phoneCountryCode: u.phoneCountryCode,
-            birthYear: u.birthYear ? decrypt(u.birthYear) : null,
-            birthMonth: u.birthMonth ? decrypt(u.birthMonth) : null,
-            birthDay: u.birthDay ? decrypt(u.birthDay) : null,
+            birthYear: safeDecrypt(u.birthYear, u.id, 'birthYear'),
+            birthMonth: safeDecrypt(u.birthMonth, u.id, 'birthMonth'),
+            birthDay: safeDecrypt(u.birthDay, u.id, 'birthDay'),
             createdAt: u.createdAt,
             provider: u.accounts[0]?.provider ?? 'credentials',
         };
