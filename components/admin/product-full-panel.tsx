@@ -1861,7 +1861,7 @@ function buildPreviewWeddingData(
           .filter((img) => img.url)
           .map((img, i) => ({
             id: -(i + 1),
-            webUrl: img.url,
+            webUrl: img.webUrl || img.url,
             originalUrl: img.url,
             thumbUrl: img.thumbUrl,
             blurDataUrl: img.blurDataUrl ?? null,
