@@ -4,7 +4,7 @@ import Header from '@/components/header';
 import { SyncBrand } from '@/components/brand-context';
 import SubTabBar from '@/components/sub-tab-bar';
 import { contentSubTabs } from '@/lib/service-sub-tabs';
-import { withProductNumbers } from '@/lib/product-number';
+import { productCardSelect, toProductCards } from '@/lib/product-card-data';
 import ProductSections from '../_components/product-sections';
 import HomeFooter from '../_components/home-footer';
 export default async function WeddingPage() {
@@ -12,28 +12,16 @@ export default async function WeddingPage() {
         prisma.product.findMany({
             where: { section: 'Photographers in Jeju' },
             orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
-            select: {
-                id: true,
-                title: true,
-                imageUrl: true,
-                section: true,
-                directors: { select: { director: { select: { number: true } } } },
-            },
+            select: productCardSelect,
         }),
         prisma.product.findMany({
             where: { section: 'Photographers in Seoul' },
             orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
-            select: {
-                id: true,
-                title: true,
-                imageUrl: true,
-                section: true,
-                directors: { select: { director: { select: { number: true } } } },
-            },
+            select: productCardSelect,
         }),
     ]);
-    const jeju = withProductNumbers(jejuRaw);
-    const seoul = withProductNumbers(seoulRaw);
+    const jeju = toProductCards(jejuRaw);
+    const seoul = toProductCards(seoulRaw);
     return (<div style={{
             backgroundColor: '#fff',
             color: '#000',

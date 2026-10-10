@@ -5,7 +5,7 @@ import { SyncBrand } from '@/components/brand-context';
 import SubTabBar from '@/components/sub-tab-bar';
 import { contentSubTabs } from '@/lib/service-sub-tabs';
 import { prisma } from '@/lib/prisma';
-import { withProductNumbers } from '@/lib/product-number';
+import { productCardSelect, toProductCards } from '@/lib/product-card-data';
 import ProductSections from '../_components/product-sections';
 import HomeFooter from '../_components/home-footer';
 export const metadata: Metadata = {
@@ -31,19 +31,13 @@ export default async function PackagesPage({ searchParams, }: {
             prisma.product.findMany({
                 where: { section: `${prefix} ${region}` },
                 orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
-                select: {
-                    id: true,
-                    title: true,
-                    imageUrl: true,
-                    section: true,
-                    directors: { select: { director: { select: { number: true } } } },
-                },
+                select: productCardSelect,
             }),
         ),
     );
     const regionSections = regions.map((region, i) => ({
         title: `${prefix} ${region}`,
-        products: withProductNumbers(regionResults[i]),
+        products: toProductCards(regionResults[i]),
         showAll: true,
     }));
     return (<div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
