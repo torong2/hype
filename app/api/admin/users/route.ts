@@ -19,16 +19,23 @@ export async function GET(request: NextRequest) {
     if (!adminId) {
         return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
-    const q = request.nextUrl.searchParams.get('q') ?? '';
-    const users = await prisma.user.findMany({
-        where: q
-            ? {
-                OR: [
-                    { email: { contains: q, mode: 'insensitive' } },
-                    { name: { contains: q, mode: 'insensitive' } },
-                ],
-            }
-            : undefined,
+    const { searchParams } = request.nextUrl;
+    const q = searchParams.get('q') ?? '';
+    // 엑셀 다운로드는 검색 결과 전체가 필요해서 페이지 없이 한 번에 조회
+    const isExport = searchParams.get('export') === '1';
+    const page = Math.max(1, Number(searchParams.get('page')) || 1);
+    const pageSize = Math.min(200, Math.max(1, Number(searchParams.get('pageSize')) || 50));
+    const where = q
+        ? {
+            OR: [
+                { email: { contains: q, mode: 'insensitive' as const } },
+                { name: { contains: q, mode: 'insensitive' as const } },
+            ],
+        }
+        : undefined;
+    const [users, total] = await Promise.all([prisma.user.findMany({
+        where,
+        ...(!isExport && { skip: (page - 1) * pageSize, take: pageSize }),
         select: {
             id: true,
             email: true,
@@ -50,8 +57,9 @@ export async function GET(request: NextRequest) {
                 },
             },
         },
-        orderBy: { createdAt: 'desc' },
-    });
+        // 가입 시각이 같은 회원이 있어도 페이지 경계에서 순서가 흔들리지 않도록 id로 한 번 더 정렬
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    }), prisma.user.count({ where })]);
     const decrypted = users.map((u) => {
         const firstName = safeDecrypt(u.firstName, u.id, 'firstName');
         const middleName = safeDecrypt(u.middleName, u.id, 'middleName');
@@ -81,13 +89,15 @@ export async function GET(request: NextRequest) {
                 adminId,
                 model: 'User',
                 recordId: 'list',
-                field: 'view',
-                newValue: `${q ? `검색어 "${q}"` : '전체'} · ${decrypted.length}명 조회`,
+                field: isExport ? 'export' : 'view',
+                newValue: isExport
+                    ? `${q ? `검색어 "${q}"` : '전체'} · ${decrypted.length}명 엑셀 다운로드`
+                    : `${q ? `검색어 "${q}"` : '전체'} · ${page}페이지 ${decrypted.length}명 조회 (총 ${total}명)`,
             },
         });
     }
     catch (e) {
         console.error('[GET /api/admin/users] audit log failed:', e);
     }
-    return NextResponse.json(decrypted);
+    return NextResponse.json({ users: decrypted, total, page, pageSize });
 }
