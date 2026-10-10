@@ -5,9 +5,8 @@ import bcrypt from 'bcryptjs';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { isStrongGuestPassword } from '@/lib/guest-password';
 import { badRequest } from '@/lib/api-errors';
-import { stripPassword } from '@/lib/review-queries';
+import { stripPassword, REVIEW_LOCATIONS } from '@/lib/review-queries';
 const ALLOWED_PRODUCT_TYPES = new Set(['wedding', 'snap']);
-const ALLOWED_LOCATIONS = new Set(['jeju', 'seoul']);
 export async function GET(request: NextRequest) {
     const productType = request.nextUrl.searchParams.get('productType');
     const location = request.nextUrl.searchParams.get('location');
@@ -16,7 +15,7 @@ export async function GET(request: NextRequest) {
     if (productType && !ALLOWED_PRODUCT_TYPES.has(productType)) {
         return badRequest('reviews', 'invalid productType');
     }
-    if (location && !ALLOWED_LOCATIONS.has(location)) {
+    if (location && !REVIEW_LOCATIONS.has(location)) {
         return badRequest('reviews', 'invalid location');
     }
     if (directorId && !Number.isInteger(Number(directorId))) {
@@ -68,7 +67,7 @@ export async function POST(request: NextRequest) {
     if (!ALLOWED_PRODUCT_TYPES.has(productType)) {
         return badRequest('reviews', 'invalid productType');
     }
-    if (!ALLOWED_LOCATIONS.has(location)) {
+    if (!REVIEW_LOCATIONS.has(location)) {
         return badRequest('reviews', 'invalid location');
     }
     let finalUserId: string | null = null;

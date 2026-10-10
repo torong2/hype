@@ -86,7 +86,9 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
                     width: 64,
                     height: 64,
                 }}>
-                <Image src={img.thumbUrl ?? img.url} alt="thumbnail" fill sizes="64px" style={{ objectFit: 'cover' }}/>
+                {/* thumbUrl은 R2에 이미 작게 만들어둔 파일이라 서버 변환(/_next/image)을 거치지 않고 바로 받음.
+                    서버를 거치면 해외 Cloudflare ↔ 한국 서버 왕복이 생겨 썸네일 하나에 1~3초 걸렸음 */}
+                <Image src={img.thumbUrl ?? img.url} alt="thumbnail" fill sizes="64px" unoptimized={!!img.thumbUrl} style={{ objectFit: 'cover' }}/>
               </button>))}
           </div>
 

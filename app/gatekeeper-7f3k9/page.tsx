@@ -22,6 +22,9 @@ export default function AdminSignIn() {
             if (result.status === 429) {
                 setErrors('Too many attempts. Please try again later.');
             }
+            else if (result.status === 403) {
+                setErrors('This account is deactivated. Please contact the master admin.');
+            }
             else {
                 setErrors('Please check your ID and password.');
             }

@@ -5,9 +5,8 @@ import { canModifyReview } from '@/lib/review-auth';
 import { deleteFileFromR2 } from '@/lib/r2';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { badRequest } from '@/lib/api-errors';
-import { stripPassword } from '@/lib/review-queries';
+import { stripPassword, REVIEW_LOCATIONS } from '@/lib/review-queries';
 const ALLOWED_PRODUCT_TYPES = new Set(['wedding', 'snap']);
-const ALLOWED_LOCATIONS = new Set(['jeju', 'seoul']);
 function parseId(id: string): number | null {
     const n = Number(id);
     if (!Number.isInteger(n) || n <= 0)
@@ -67,7 +66,7 @@ export async function PATCH(request: NextRequest, props: {
     if (productType !== undefined && !ALLOWED_PRODUCT_TYPES.has(productType)) {
         return badRequest('reviews/:id', 'invalid productType');
     }
-    if (location !== undefined && !ALLOWED_LOCATIONS.has(location)) {
+    if (location !== undefined && !REVIEW_LOCATIONS.has(location)) {
         return badRequest('reviews/:id', 'invalid location');
     }
     if (rating !== undefined && rating !== null) {

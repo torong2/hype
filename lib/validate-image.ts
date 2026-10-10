@@ -75,7 +75,8 @@ export async function validateAndCompressImage(file: File, options: {
     }
     try {
         return await sharp(buffer, SHARP_OPTIONS)
-            .resize(resize)
+            // 목표 폭보다 작은 사진은 늘리지 않음 (늘려도 화질은 안 좋아지고 용량만 커짐)
+            .resize({ width: resize, withoutEnlargement: true })
             .webp({ quality })
             .toBuffer();
     }
