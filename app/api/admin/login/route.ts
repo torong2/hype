@@ -22,6 +22,10 @@ export async function POST(request: NextRequest) {
     if (!isValid) {
         return NextResponse.json({ message: 'invaild password' }, { status: 401 });
     }
+    // 비밀번호 확인 뒤에 검사해야, 비밀번호를 모르는 사람에게 계정 비활성 여부가 드러나지 않음
+    if (!login.isActive) {
+        return NextResponse.json({ message: 'Account is deactivated' }, { status: 403 });
+    }
     const secret = new TextEncoder().encode(process.env.ADMIN_JWT_SECRET!);
     const token = await new SignJWT({
         id: login.id,
