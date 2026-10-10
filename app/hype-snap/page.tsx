@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic';
 import { prisma } from '@/lib/prisma';
 import Header from '@/components/header';
+import { SyncBrand } from '@/components/brand-context';
 import HeroCarousel from '@/components/hero-carousel';
 import Link from 'next/link';
 import { withProductNumbers } from '@/lib/product-number';
@@ -52,6 +53,7 @@ export default async function HypeSnapPage() {
         flexDirection: 'column',
       }}
     >
+      <SyncBrand brand="hype-snap"/>
       <Header brand="hype-snap" />
 
       <main style={{ paddingTop: 56, flex: 1 }}>

@@ -4,6 +4,7 @@ import { auth } from '@/auth';
 import { isMagazineMaster } from '@/lib/magazine-auth';
 import { prisma } from '@/lib/prisma';
 import Header from '@/components/header';
+import { SyncBrand } from '@/components/brand-context';
 import MagazineWriteForm from '../../write/_components/magazine-write-form';
 type Props = {
     params: Promise<{
@@ -19,6 +20,7 @@ export default async function MagazineEditPage({ params }: Props) {
     const authorized = isMagazineMaster(session);
     if (!authorized) {
         return (<div style={{ minHeight: '100vh' }}>
+        <SyncBrand brand="hype-wedding"/>
         <Header brand="hype-wedding"/>
         <div style={{ padding: '160px 20px', textAlign: 'center' }}>
           <p style={{ fontSize: 15, color: '#000' }}>
@@ -34,6 +36,7 @@ export default async function MagazineEditPage({ params }: Props) {
     if (!magazine)
         notFound();
     return (<div style={{ minHeight: '100vh' }}>
+      <SyncBrand brand="hype-wedding"/>
       <Header brand="hype-wedding"/>
       <MagazineWriteForm magazineId={magazine.id} initialTitle={magazine.title} initialContent={magazine.content} initialImageUrl={magazine.imageUrl} initialImages={magazine.images.map((img) => ({ id: img.id, url: img.url }))} initialPublished={magazine.published}/>
     </div>);

@@ -1,6 +1,7 @@
 export const revalidate = 60;
 import { prisma } from '@/lib/prisma';
 import Header from '@/components/header';
+import { SyncBrand } from '@/components/brand-context';
 import SubTabBar from '@/components/sub-tab-bar';
 import { contentSubTabs } from '@/lib/service-sub-tabs';
 import { withProductNumbers } from '@/lib/product-number';
@@ -30,6 +31,7 @@ export default async function CasualPage() {
         products: withProductNumbers(regionResults[i]),
     }));
     return (<div>
+      <SyncBrand brand="hype-snap"/>
       <Header brand="hype-snap"/>
       <main style={{ paddingTop: 56 }}>
         <SubTabBar tabs={contentSubTabs('hype-snap')}/>

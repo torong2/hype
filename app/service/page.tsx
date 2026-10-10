@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Header from '@/components/header';
+import { SyncBrand } from '@/components/brand-context';
 import SubTabBar from '@/components/sub-tab-bar';
 import { offerSubTabs } from '@/lib/service-sub-tabs';
 import WhyHypeSection from './_components/why-hype-section';
@@ -24,6 +25,7 @@ export default async function OfferPage({
     <div
       style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}
     >
+      <SyncBrand brand={activeBrand}/>
       <Header brand={activeBrand} />
       <main style={{ paddingTop: 56, flex: 1 }}>
         <SubTabBar tabs={offerSubTabs(activeBrand)} />

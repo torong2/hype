@@ -4,12 +4,15 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
+import { useBrand } from '@/components/brand-context';
 const WHATSAPP_URL = 'http://Wa.me/+821062695990';
 const WECHAT_URL = 'https://u.wechat.com/kAo3Jp9jOyXemuB2BBeo6Vc?s=2';
 const LINE_URL = 'https://line.me/ti/p/MxawLJXY5t';
 export default function FloatingContactButton() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const { brand } = useBrand();
+  const accentColor = brand === 'hype-snap' ? '#055085' : '#2d5a45';
   if (pathname?.startsWith('/gatekeeper-7f3k9')) return null;
   return (
     <div style={{ position: 'fixed', right: 20, bottom: 65, zIndex: 9999 }}>
@@ -21,7 +24,7 @@ export default function FloatingContactButton() {
             bottom: 72,
             width: 280,
             maxWidth: 'calc(100vw - 40px)',
-            background: '#2d5a45',
+            background: accentColor,
             color: '#fff',
             borderRadius: 12,
             padding: 20,
@@ -55,7 +58,7 @@ export default function FloatingContactButton() {
               display: 'block',
               textAlign: 'center',
               background: '#fff',
-              color: '#2d5a45',
+              color: accentColor,
               borderRadius: 8,
               padding: '10px 0',
               fontSize: 14,
@@ -110,7 +113,7 @@ export default function FloatingContactButton() {
           width: 65,
           height: 65,
           borderRadius: '24px',
-          background: '#2d5a45',
+          background: accentColor,
           color: '#fff',
           border: 'none',
           cursor: 'pointer',
