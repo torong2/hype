@@ -553,7 +553,7 @@ export default function WeddingDetail({
               className={`grid ${priceCount === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}
             >
               {activePackage.isSinglePrice ? (
-                <div className="py-4 px-3 sm:py-5 sm:px-6 flex flex-col gap-1 bg-[#2d5a45] border-r border-[#EEEEEE]">
+                <div className={`py-4 px-3 sm:py-5 sm:px-6 flex flex-col gap-1 ${isSnap ? 'bg-[#055085]' : 'bg-[#2d5a45]'} border-r border-[#EEEEEE]`}>
                   <div className="flex flex-col items-center gap-[2px] text-center">
                     <span className="text-[10px] sm:text-[14px] font-bold leading-tight text-[rgba(255,255,255,0.75)]">
                       PACKAGE PRICE
@@ -569,7 +569,7 @@ export default function WeddingDetail({
                 <>
                   {activePackage.hasPriceSNS && (
                     <div
-                      className={`py-4 px-3 sm:py-5 sm:px-6 flex flex-col gap-1 bg-[#2d5a45] ${priceCount > 1 ? `border-r ${BORDER}` : ''}`}
+                      className={`py-4 px-3 sm:py-5 sm:px-6 flex flex-col gap-1 ${isSnap ? 'bg-[#055085]' : 'bg-[#2d5a45]'} ${priceCount > 1 ? `border-r ${BORDER}` : ''}`}
                     >
                       <div className="flex flex-col items-center gap-[2px] text-center">
                         <span
