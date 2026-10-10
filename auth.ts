@@ -11,10 +11,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     ...(authConfig.providers ?? []),
     Credentials({
       async authorize(credentials, request) {
-        const { email, password } = credentials as {
+        const { email: rawEmail, password } = credentials as {
           email: string;
           password: string;
         };
+        // 가입 시 이메일을 trim+소문자로 저장하므로 조회도 같은 형태로 맞춰야 함
+        if (typeof rawEmail !== 'string' || typeof password !== 'string') return null;
+        const email = rawEmail.trim().toLowerCase();
 
         // 계정+IP 둘 다 제한 — 특정 계정 노리는 것과, 한 IP로 여러 계정 돌려 찍는 것 둘 다 방어.
         // 시간 지나면 자동 해제되는 방식이라 별도 잠금 해제 절차가 필요 없음.

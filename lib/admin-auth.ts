@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { jwtVerify } from 'jose';
+import { prisma } from '@/lib/prisma';
 interface AdminPayload {
     id: string;
     role: string;
@@ -12,10 +13,16 @@ async function getAdminAuth(request: NextRequest): Promise<AdminPayload | null> 
         const secret = new TextEncoder().encode(process.env.ADMIN_JWT_SECRET!);
         const { payload } = await jwtVerify(token, secret);
         const id = typeof payload.id === 'string' ? payload.id : null;
-        const role = typeof payload.role === 'string' ? payload.role : null;
-        if (!id || !role)
+        if (!id)
             return null;
-        return { id, role };
+        // 토큰이 유효해도 그 사이 계정이 삭제·비활성화됐거나 role이 바뀌었을 수 있어서 DB 기준으로 판단
+        const admin = await prisma.admin.findUnique({
+            where: { id },
+            select: { role: true, isActive: true },
+        });
+        if (!admin || !admin.isActive)
+            return null;
+        return { id, role: admin.role };
     }
     catch {
         return null;

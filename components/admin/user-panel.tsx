@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import ExcelJS from 'exceljs';
-import { inputStyle } from './types';
+import { inputStyle, btnStyle } from './types';
 import Flag from 'react-world-flags';
 type User = {
     id: string;
@@ -17,18 +17,58 @@ type User = {
     createdAt: string;
     provider: string;
 };
+const PAGE_SIZE = 50;
 export default function UserPanel() {
     const [users, setUsers] = useState<User[]>([]);
+    const [total, setTotal] = useState(0);
+    const [page, setPage] = useState(1);
     const [loading, setLoading] = useState(true);
+    const [exporting, setExporting] = useState(false);
     const [query, setQuery] = useState('');
+    const [appliedQuery, setAppliedQuery] = useState('');
+    // 타이핑 중엔 조회하지 않고 멈춘 뒤 한 번만 반영 (열람 기록이 글자마다 쌓이지 않게)
     useEffect(() => {
-        setLoading(true);
-        fetch(`/api/admin/users?q=${encodeURIComponent(query)}`)
-            .then((res) => res.json())
-            .then((data) => setUsers(Array.isArray(data) ? data : []))
-            .finally(() => setLoading(false));
+        const timer = setTimeout(() => {
+            setAppliedQuery(query);
+            setPage(1);
+        }, 300);
+        return () => clearTimeout(timer);
     }, [query]);
+    useEffect(() => {
+        let cancelled = false;
+        setLoading(true);
+        const params = new URLSearchParams({ q: appliedQuery, page: String(page), pageSize: String(PAGE_SIZE) });
+        fetch(`/api/admin/users?${params.toString()}`)
+            .then((res) => res.json())
+            .then((data) => {
+                if (cancelled)
+                    return;
+                setUsers(Array.isArray(data.users) ? data.users : []);
+                setTotal(typeof data.total === 'number' ? data.total : 0);
+            })
+            .finally(() => {
+                if (!cancelled)
+                    setLoading(false);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [appliedQuery, page]);
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
     async function handleExportExcel() {
+        setExporting(true);
+        try {
+            await exportExcel();
+        }
+        finally {
+            setExporting(false);
+        }
+    }
+    async function exportExcel() {
+        // 화면엔 한 페이지만 있으므로 검색 결과 전체를 따로 받아옴 (서버에서 다운로드 기록도 남김)
+        const params = new URLSearchParams({ q: appliedQuery, export: '1' });
+        const data = await fetch(`/api/admin/users?${params.toString()}`).then((res) => res.json());
+        const exportUsers: User[] = Array.isArray(data.users) ? data.users : [];
         const workbook = new ExcelJS.Workbook();
         const sheet = workbook.addWorksheet('Members');
         sheet.columns = [
@@ -42,7 +82,7 @@ export default function UserPanel() {
             { header: 'Joined At', key: 'joinedAt', width: 14 },
         ];
         sheet.getRow(1).font = { bold: true };
-        for (const user of users) {
+        for (const user of exportUsers) {
             sheet.addRow({
                 provider: user.provider === 'google' ? 'Google' : 'Email',
                 email: user.email,
@@ -81,12 +121,12 @@ export default function UserPanel() {
             color: '#000',
             marginLeft: 8,
         }}>
-            {users.length}명
+            {total}명
           </span>
         </h2>
         <div style={{ display: 'flex', gap: 8 }}>
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="이메일 또는 이름 검색" style={{ ...inputStyle, width: 240, fontSize: 13 }}/>
-          <button onClick={handleExportExcel} disabled={users.length === 0} style={{
+          <button onClick={handleExportExcel} disabled={total === 0 || exporting} style={{
             padding: '0 14px',
             fontSize: 13,
             fontWeight: 600,
@@ -94,10 +134,10 @@ export default function UserPanel() {
             background: '#f0f0f0',
             border: '1px solid #ccc',
             borderRadius: 3,
-            cursor: users.length === 0 ? 'not-allowed' : 'pointer',
+            cursor: total === 0 || exporting ? 'not-allowed' : 'pointer',
             whiteSpace: 'nowrap',
         }}>
-            엑셀 다운로드
+            {exporting ? '다운로드 중...' : '엑셀 다운로드'}
           </button>
         </div>
       </div>
@@ -189,6 +229,23 @@ export default function UserPanel() {
                 </tr>))}
             </tbody>
           </table>
+          <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+                marginTop: 16,
+            }}>
+            <button style={btnStyle('#fff', '#000', '#000')} disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+              이전
+            </button>
+            <span style={{ fontSize: 13, color: '#000' }}>
+              {page} / {totalPages} ({total}명)
+            </span>
+            <button style={btnStyle('#fff', '#000', '#000')} disabled={page >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}>
+              다음
+            </button>
+          </div>
         </div>)}
     </div>);
 }

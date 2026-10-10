@@ -69,16 +69,21 @@ export default async function ProductDetailPage({ params }: Props) {
     ]);
     if (!product)
         notFound();
-    const isWedding = product.section === 'Photographers in Jeju' ||
-        product.section === 'Photographers in Seoul';
-    const isSnap = product.section === 'Casual Photoshoot in Jeju' ||
-        product.section === 'Casual Photoshoot in Seoul';
+    const isWedding = product.section.startsWith('Photographers in ');
+    const isSnap = product.section.startsWith('Casual Photoshoot in ');
     const isPackageProduct = isWedding || isSnap;
     const headerBrand = isSnap ? 'hype-snap' : 'hype-wedding';
     const weddingData = isPackageProduct
         ? await (async () => {
-            const directors = directorLinks.map((l) => l.director);
-            const packages = directors.flatMap((d) => d.packages.map((pkg) => ({
+            // 가격은 로그인 후 /pricing API로만 받아야 하므로, 화면에 넘기는 작가 객체에는
+            // 가격이 들어 있는 packages를 붙이지 않고 표시용 필드만 남김
+            const directors = directorLinks.map(({ director: d }) => ({
+                id: d.id,
+                number: d.number,
+                name: d.name,
+                instagram: d.instagram,
+            }));
+            const packages = directorLinks.flatMap(({ director: d }) => d.packages.map((pkg) => ({
                 ...pkg,
                 priceSNS: 0,
                 priceNoSNS: 0,
