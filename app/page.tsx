@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { withProductNumbers } from '@/lib/product-number';
 import Header from '@/components/header';
+import { SyncBrand } from '@/components/brand-context';
 import HeroCarousel from '@/components/hero-carousel';
 import ProductSections from './_components/product-sections';
 import HomeFooter from './_components/home-footer';
@@ -66,6 +67,7 @@ export default async function Home() {
         flexDirection: 'column',
       }}
     >
+      <SyncBrand brand="hype-wedding"/>
       <Header />
 
       <main style={{ paddingTop: 56, flex: 1 }}>

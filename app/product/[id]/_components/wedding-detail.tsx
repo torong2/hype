@@ -181,15 +181,18 @@ export default function WeddingDetail({
     setExpandedAddon(null);
   }
   const productNumber = directors[0]?.number.split('-')[0];
-  const regionLabel = section?.includes('Jeju')
-    ? 'Jeju'
-    : section?.includes('Seoul')
-      ? 'Seoul'
-      : '';
+  const isSnap = section?.includes('Casual') ?? false;
+  // section은 "Casual Photoshoot in Busan"처럼 "... in <지역>" 형태라,
+  // 지역명을 하드코딩하지 않고 끝부분을 그대로 추출함
+  const regionLabel = section?.match(/ in (\S+)$/)?.[1] ?? '';
   const paddedNumber = productNumber
     ? productNumber.replace('#', '').padStart(2, '0')
     : '';
-  const pkgNumLabel = ['Photographer', regionLabel, paddedNumber]
+  const pkgNumLabel = [
+    isSnap ? 'Photographer(Snap)' : 'Photographer',
+    regionLabel,
+    paddedNumber,
+  ]
     .filter(Boolean)
     .join(' ');
   const activePkgs = useMemo(
@@ -322,7 +325,7 @@ export default function WeddingDetail({
           className={`pt-6 px-4 pb-5 sm:pt-8 sm:px-8 sm:pb-6 text-center border-b ${BORDER}`}
         >
           <div
-            className={`text-[11px] font-medium ${GREEN} tracking-[0.12em] uppercase mb-2`}
+            className={`text-[11px] font-medium ${isSnap ? 'text-[#055085]' : GREEN} tracking-[0.12em] uppercase mb-2`}
           >
             {pkgNumLabel}
           </div>
@@ -550,7 +553,7 @@ export default function WeddingDetail({
               className={`grid ${priceCount === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}
             >
               {activePackage.isSinglePrice ? (
-                <div className="py-4 px-3 sm:py-5 sm:px-6 flex flex-col gap-1 bg-[#2d5a45] border-r border-[#EEEEEE]">
+                <div className={`py-4 px-3 sm:py-5 sm:px-6 flex flex-col gap-1 ${isSnap ? 'bg-[#055085]' : 'bg-[#2d5a45]'} border-r border-[#EEEEEE]`}>
                   <div className="flex flex-col items-center gap-[2px] text-center">
                     <span className="text-[10px] sm:text-[14px] font-bold leading-tight text-[rgba(255,255,255,0.75)]">
                       PACKAGE PRICE
@@ -566,7 +569,7 @@ export default function WeddingDetail({
                 <>
                   {activePackage.hasPriceSNS && (
                     <div
-                      className={`py-4 px-3 sm:py-5 sm:px-6 flex flex-col gap-1 bg-[#2d5a45] ${priceCount > 1 ? `border-r ${BORDER}` : ''}`}
+                      className={`py-4 px-3 sm:py-5 sm:px-6 flex flex-col gap-1 ${isSnap ? 'bg-[#055085]' : 'bg-[#2d5a45]'} ${priceCount > 1 ? `border-r ${BORDER}` : ''}`}
                     >
                       <div className="flex flex-col items-center gap-[2px] text-center">
                         <span

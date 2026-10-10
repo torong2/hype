@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { auth } from '@/auth';
 import { isMagazineMaster } from '@/lib/magazine-auth';
 import Header from '@/components/header';
+import { SyncBrand } from '@/components/brand-context';
 import HomeFooter from '@/app/_components/home-footer';
 import MagazineDetailView from '@/components/magazine-detail-view';
 import type { Metadata } from 'next';
@@ -40,6 +41,7 @@ export default async function MagazineDetailPage({ params }: Props) {
     if (!magazine.published && !isMaster)
         notFound();
     return (<div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <SyncBrand brand="hype-wedding"/>
       <Header brand="hype-wedding"/>
       <div style={{ flex: 1 }}>
         <MagazineDetailView magazine={magazine} backHref="/editorial" editHref={isMaster ? `/editorial/edit/${magazine.id}` : undefined}/>
