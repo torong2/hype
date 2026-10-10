@@ -2,6 +2,7 @@ export const revalidate = 60;
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import Header from '@/components/header';
+import { SyncBrand } from '@/components/brand-context';
 import ProductGalleryLayout from './_components/product-gallery-layout';
 import HomeFooter from '@/app/_components/home-footer';
 import type { Metadata } from 'next';
@@ -89,6 +90,7 @@ export default async function ProductDetailPage({ params }: Props) {
         })()
         : null;
     return (<div className="bg-white text-[black] min-h-screen flex flex-col">
+      <SyncBrand brand={headerBrand}/>
       <Header brand={headerBrand}/>
 
       <main className="pt-14 flex-1">

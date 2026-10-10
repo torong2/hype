@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import Header from '@/components/header';
+import { SyncBrand } from '@/components/brand-context';
 import EditorialHeader from './_components/editorial-header';
 import MagazineGrid from './_components/magazine-grid';
 import Pagination from '@/components/pagination';
@@ -46,6 +47,7 @@ export default async function MagazinePage({ searchParams }: Props) {
     const totalPages = Math.max(1, Math.ceil(restCount / PAGE_SIZE));
     const magazines = hero ? [hero, ...rest] : rest;
     return (<div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <SyncBrand brand={brand}/>
       <Header brand={brand}/>
 
       <main style={{ paddingTop: 56, flex: 1 }}>

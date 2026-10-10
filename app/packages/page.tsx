@@ -1,6 +1,7 @@
 export const revalidate = 60;
 import type { Metadata } from 'next';
 import Header from '@/components/header';
+import { SyncBrand } from '@/components/brand-context';
 import SubTabBar from '@/components/sub-tab-bar';
 import { contentSubTabs } from '@/lib/service-sub-tabs';
 import { prisma } from '@/lib/prisma';
@@ -46,6 +47,7 @@ export default async function PackagesPage({ searchParams, }: {
         showAll: true,
     }));
     return (<div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <SyncBrand brand={activeBrand}/>
       <Header brand={activeBrand}/>
       <main style={{ paddingTop: 56, flex: 1 }}>
         <SubTabBar tabs={contentSubTabs(activeBrand)}/>

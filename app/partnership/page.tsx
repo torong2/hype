@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Header from '@/components/header';
+import { SyncBrand } from '@/components/brand-context';
 import SubTabBar from '@/components/sub-tab-bar';
 import { inquirySubTabs } from '@/lib/inquiry-sub-tabs';
 import HomeFooter from '@/app/_components/home-footer';
@@ -15,6 +16,7 @@ export default async function PartnershipPage({ searchParams, }: {
     const { brand } = await searchParams;
     const activeBrand = brand === 'hype-snap' ? 'hype-snap' : 'hype-wedding';
     return (<div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <SyncBrand brand={activeBrand}/>
       <Header brand={activeBrand}/>
       <SubTabBar tabs={inquirySubTabs(activeBrand)}/>
       <main className="partnership-page" style={{ paddingTop: 56, flex: 1 }}>
