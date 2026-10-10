@@ -15,12 +15,14 @@ export function contentSubTabs(brand: 'hype-wedding' | 'hype-snap'): SubTab[] {
     return buildRegionTabs(brand);
 }
 export function offerSubTabs(brand: 'hype-wedding' | 'hype-snap'): SubTab[] {
-    const suffix = brand === 'hype-snap' ? '?brand=hype-snap' : '';
+    if (brand === 'hype-snap') {
+        return [{ label: 'Packages', href: '/packages?brand=hype-snap' }];
+    }
     return [
         { label: 'Why Us', id: 'why-us' },
         { label: 'Service Details', id: 'service-details' },
         { label: 'Shoot Timeline', id: 'shoot-timeline' },
-        { label: 'Packages', href: `/packages${suffix}` },
+        { label: 'Packages', href: '/packages' },
     ];
 }
 export function regionSubTabs(brand: 'hype-wedding' | 'hype-snap'): SubTab[] {
