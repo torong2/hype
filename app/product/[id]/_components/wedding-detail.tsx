@@ -181,15 +181,18 @@ export default function WeddingDetail({
     setExpandedAddon(null);
   }
   const productNumber = directors[0]?.number.split('-')[0];
-  const regionLabel = section?.includes('Jeju')
-    ? 'Jeju'
-    : section?.includes('Seoul')
-      ? 'Seoul'
-      : '';
+  const isSnap = section?.includes('Casual') ?? false;
+  // section은 "Casual Photoshoot in Busan"처럼 "... in <지역>" 형태라,
+  // 지역명을 하드코딩하지 않고 끝부분을 그대로 추출함
+  const regionLabel = section?.match(/ in (\S+)$/)?.[1] ?? '';
   const paddedNumber = productNumber
     ? productNumber.replace('#', '').padStart(2, '0')
     : '';
-  const pkgNumLabel = ['Photographer', regionLabel, paddedNumber]
+  const pkgNumLabel = [
+    isSnap ? 'Photographer(Snap)' : 'Photographer',
+    regionLabel,
+    paddedNumber,
+  ]
     .filter(Boolean)
     .join(' ');
   const activePkgs = useMemo(
@@ -322,7 +325,7 @@ export default function WeddingDetail({
           className={`pt-6 px-4 pb-5 sm:pt-8 sm:px-8 sm:pb-6 text-center border-b ${BORDER}`}
         >
           <div
-            className={`text-[11px] font-medium ${GREEN} tracking-[0.12em] uppercase mb-2`}
+            className={`text-[11px] font-medium ${isSnap ? 'text-[#055085]' : GREEN} tracking-[0.12em] uppercase mb-2`}
           >
             {pkgNumLabel}
           </div>
