@@ -69,10 +69,8 @@ export default async function ProductDetailPage({ params }: Props) {
     ]);
     if (!product)
         notFound();
-    const isWedding = product.section === 'Photographers in Jeju' ||
-        product.section === 'Photographers in Seoul';
-    const isSnap = product.section === 'Casual Photoshoot in Jeju' ||
-        product.section === 'Casual Photoshoot in Seoul';
+    const isWedding = product.section.startsWith('Photographers in ');
+    const isSnap = product.section.startsWith('Casual Photoshoot in ');
     const isPackageProduct = isWedding || isSnap;
     const headerBrand = isSnap ? 'hype-snap' : 'hype-wedding';
     const weddingData = isPackageProduct
