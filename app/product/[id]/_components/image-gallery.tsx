@@ -75,7 +75,7 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
         const CONCURRENCY = 3;
         const order = allImages.map((img) => img.url);
         const done = new Set<string>();
-        const inFlight = new Set<string>();
+        const inFlight = new Map<string, HTMLImageElement>();
         let cancelled = false;
         const state = { paused: false, cursor: 0, order, resume: pump };
         function pump() {
@@ -91,8 +91,8 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
                 if (!next)
                     return;
                 const url = next;
-                inFlight.add(url);
                 const preload = new window.Image();
+                inFlight.set(url, preload);
                 preload.fetchPriority = 'low';
                 preload.onload = preload.onerror = () => {
                     inFlight.delete(url);
@@ -106,6 +106,12 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
         pump();
         return () => {
             cancelled = true;
+            // 작가가 바뀌거나 페이지를 떠날 때 받고 있던 이전 사진은 취소해서 새 사진에 대역폭을 넘겨줌
+            for (const preload of inFlight.values()) {
+                preload.onload = preload.onerror = null;
+                preload.src = '';
+            }
+            inFlight.clear();
             if (prefetchRef.current === state)
                 prefetchRef.current = null;
         };
