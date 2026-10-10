@@ -3,6 +3,7 @@ import { auth } from '@/auth';
 import { isMagazineMaster } from '@/lib/magazine-auth';
 import { prisma } from '@/lib/prisma';
 import Header from '@/components/header';
+import { SyncBrand } from '@/components/brand-context';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import MagazineManageList from './_components/magazine-manage-list';
@@ -15,6 +16,7 @@ export default async function MagazineManagePage() {
   if (!authorized) {
     return (
       <div style={{ minHeight: '100vh' }}>
+        <SyncBrand brand="hype-wedding"/>
         <Header brand="hype-wedding" />
         <div style={{ padding: '160px 20px', textAlign: 'center' }}>
           <p style={{ fontSize: 15, color: '#000' }}>
@@ -29,6 +31,7 @@ export default async function MagazineManagePage() {
   });
   return (
     <div style={{ minHeight: '100vh' }}>
+      <SyncBrand brand="hype-wedding"/>
       <Header brand="hype-wedding" />
       <div
         style={{ maxWidth: 800, margin: '0 auto', padding: '80px 20px 80px' }}

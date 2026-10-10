@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Header from '@/components/header';
+import { SyncBrand } from '@/components/brand-context';
 import HomeFooter from '@/app/_components/home-footer';
 import ContactClient from './_components/contact-client';
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default async function ContactPage({ searchParams, }: {
             display: 'flex',
             flexDirection: 'column',
         }}>
+      <SyncBrand brand={activeBrand}/>
       <Header brand={activeBrand}/>
       <main style={{ paddingTop: 56, flex: 1 }}>
         <ContactClient />

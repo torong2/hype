@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Header from '@/components/header';
+import { SyncBrand } from '@/components/brand-context';
 import PrivacyPolicyContent from '@/components/privacy-policy-content';
 import HomeFooter from '@/app/_components/home-footer';
 export const metadata: Metadata = {
@@ -14,6 +15,7 @@ export default async function PrivacyPolicyPage({ searchParams, }: {
     const { brand } = await searchParams;
     const activeBrand = brand === 'hype-snap' ? 'hype-snap' : 'hype-wedding';
     return (<div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <SyncBrand brand={activeBrand}/>
       <Header brand={activeBrand}/>
       <main style={{
             maxWidth: 760,

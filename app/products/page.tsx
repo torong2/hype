@@ -1,5 +1,6 @@
 export const revalidate = 60;
 import Header from '@/components/header';
+import { SyncBrand } from '@/components/brand-context';
 import SubTabBar from '@/components/sub-tab-bar';
 import { regionSubTabs } from '@/lib/service-sub-tabs';
 import { prisma } from '@/lib/prisma';
@@ -31,6 +32,7 @@ export default async function ProductPage({ searchParams, }: {
             display: 'flex',
             flexDirection: 'column',
         }}>
+      <SyncBrand brand={brand}/>
       <Header brand={brand}/>
       <div style={{ paddingTop: 56 }}>
         <SubTabBar tabs={regionSubTabs(brand)}/>

@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Header from '@/components/header';
+import { SyncBrand } from '@/components/brand-context';
 import { prisma } from '@/lib/prisma';
 import { buildCommentTree } from '@/lib/comment-tree';
 import CommentSection from './_components/comment-section';
@@ -73,6 +74,7 @@ export default async function ReviewDetailPage({ params }: Props) {
     <div
       style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}
     >
+      <SyncBrand brand="hype-wedding"/>
       <Header brand="hype-wedding" />
       <main style={{ paddingTop: 56, flex: 1 }}>
         <div

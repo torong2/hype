@@ -2,6 +2,7 @@ export const revalidate = 60;
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Header from '@/components/header';
+import { SyncBrand } from '@/components/brand-context';
 import ReviewFilters from './_components/review-filters';
 import ReviewListClient from './_components/review-list-client';
 import ReviewInquirySidebar from './_components/review-inquiry-sidebar';
@@ -89,6 +90,7 @@ export default async function ReviewPage({
     <div
       style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}
     >
+      <SyncBrand brand={activeBrand}/>
       <Header brand={activeBrand} />
       <main style={{ paddingTop: 56, flex: 1 }}>
         <section

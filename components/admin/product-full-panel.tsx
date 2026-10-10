@@ -717,6 +717,12 @@ export default function ProductFullPanel({
           addons: sourcePkg
             ? sourcePkg.addons.map((a) => ({ ...a, _id: nextId() }))
             : emptyPackage(letter).addons,
+          // 패키지마다 따로 사진을 올리면 패키지별로 갤러리가 갈라지는 문제가 생겨서
+          // (기획상 사진은 패키지 상관없이 작가 단위로 통일하기로 함), 새 패키지
+          // 추가 시 현재 보고 있는 패키지의 사진을 그대로 복사해서 시작함
+          images: sourcePkg
+            ? sourcePkg.images.map((img) => ({ ...img, _id: nextId() }))
+            : emptyPackage(letter).images,
         };
         return { ...d, packages: [...d.packages, newPkg] };
       }),

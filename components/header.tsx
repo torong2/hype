@@ -69,7 +69,7 @@ const NAV_LINKS: Record<Brand, {
         { label: 'About Us', href: '/about?brand=hype-snap' },
         {
             label: 'Service',
-            href: '/service?brand=hype-snap',
+            href: '/packages?brand=hype-snap',
             dropdown: [
                 { label: 'Packages', href: '/packages?brand=hype-snap' },
                 {

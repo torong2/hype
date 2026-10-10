@@ -6,6 +6,7 @@ import { GoogleAnalytics } from '@next/third-parties/google';
 import { cn } from '@/lib/utils';
 import NextSessionProvider from '@/components/session-provider';
 import FloatingContactButton from '@/components/floating-contact-button';
+import { BrandProvider } from '@/components/brand-context';
 const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 const pretendard = localFont({
     src: '../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2',
@@ -23,8 +24,10 @@ export default function RootLayout({ children, }: Readonly<{
 }>) {
     return (<html lang="en" className={cn('h-full', 'font-sans', geist.variable, pretendard.variable)}>
       <body className="min-h-full flex flex-col">
-        <NextSessionProvider>{children}</NextSessionProvider>
-        <FloatingContactButton />
+        <BrandProvider>
+          <NextSessionProvider>{children}</NextSessionProvider>
+          <FloatingContactButton />
+        </BrandProvider>
       </body>
       <GoogleAnalytics gaId="G-42MJ74SYP4"/>
     </html>);
