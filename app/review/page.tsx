@@ -12,13 +12,13 @@ import Pagination from '@/components/pagination';
 import { prisma } from '@/lib/prisma';
 import { getName } from 'country-list';
 import { maskName } from '@/lib/mask-name';
+import { REVIEW_LOCATIONS } from '@/lib/review-queries';
 import HomeFooter from '@/app/_components/home-footer';
 export const metadata: Metadata = {
   title: 'Review | HYPE WEDDING',
   description: 'Real reviews from our clients.',
 };
 const ALLOWED_PRODUCT_TYPES = new Set(['wedding', 'snap']);
-const ALLOWED_LOCATIONS = new Set(['jeju', 'seoul']);
 const PAGE_SIZE = 12;
 export default async function ReviewPage({
   searchParams,
@@ -37,7 +37,7 @@ export default async function ReviewPage({
   const where = {
     ...(productType &&
       ALLOWED_PRODUCT_TYPES.has(productType) && { productType }),
-    ...(location && ALLOWED_LOCATIONS.has(location) && { location }),
+    ...(location && REVIEW_LOCATIONS.has(location) && { location }),
     ...(directorId && { directorId: Number(directorId) }),
   };
   const [reviews, totalCount, featuredReviews] = await Promise.all([
