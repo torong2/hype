@@ -903,6 +903,7 @@ export default function ProductFullPanel({
             .filter((i) => i.url)
             .map((i, order) => ({
               originalUrl: i.url,
+              webUrl: i.webUrl,
               thumbUrl: i.thumbUrl,
               blurDataUrl: i.blurDataUrl,
               order,
