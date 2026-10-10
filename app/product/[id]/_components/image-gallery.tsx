@@ -48,15 +48,46 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
     const [selectedZoomUrl, setSelectedZoomUrl] = useState<string | null>(allImages[0]?.zoomUrl ?? allImages[0]?.url ?? null);
     const [selectedBlur, setSelectedBlur] = useState<string | null>(allImages[0]?.blurDataUrl ?? null);
     const [mainLoaded, setMainLoaded] = useState(() => allImages[0] ? isCached(allImages[0].url) : false);
+    // 클릭할 때마다 바뀌는 mainLoaded와 달리, 갤러리(작가)가 바뀔 때만 리셋되는 "첫 사진 표시 완료" 표시
+    const [firstLoaded, setFirstLoaded] = useState(mainLoaded);
     const [zoomOpen, setZoomOpen] = useState(false);
     const trackRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
         const first = allImages[0];
+        const cached = first ? isCached(first.url) : false;
         setSelected(first?.url ?? null);
         setSelectedZoomUrl(first?.zoomUrl ?? first?.url ?? null);
         setSelectedBlur(first?.blurDataUrl ?? null);
-        setMainLoaded(first ? isCached(first.url) : false);
+        setMainLoaded(cached);
+        setFirstLoaded(cached);
     }, [mainImageUrl, images]);
+    // PC에서만: 첫 사진이 뜬 뒤 나머지 메인 이미지를 한 장씩 미리 받아 브라우저 캐시에 넣어둠
+    // → 썸네일 클릭 시 블러 없이 바로 표시. 모바일(터치 기기)·데이터 절약 모드는 데이터 부담 때문에 하지 않음
+    useEffect(() => {
+        if (!firstLoaded || typeof window === 'undefined')
+            return;
+        const isDesktop = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+        if (!isDesktop || saveData)
+            return;
+        let cancelled = false;
+        (async () => {
+            for (const img of allImages) {
+                if (cancelled)
+                    return;
+                await new Promise<void>((resolve) => {
+                    const preload = new window.Image();
+                    preload.fetchPriority = 'low';
+                    preload.onload = () => resolve();
+                    preload.onerror = () => resolve();
+                    preload.src = img.url;
+                });
+            }
+        })();
+        return () => {
+            cancelled = true;
+        };
+    }, [firstLoaded, mainImageUrl, images]);
     function selectImage(img: { url: string; zoomUrl?: string; blurDataUrl?: string | null }) {
         setSelected(img.url);
         setSelectedZoomUrl(img.zoomUrl ?? img.url);
@@ -105,7 +136,10 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
                     filter: 'blur(16px)', transform: 'scale(1.1)', opacity: mainLoaded ? 0 : 1, transition: 'opacity 0.2s ease-out',
                 }}/>)}
             <button type="button" onClick={() => setZoomOpen(true)} aria-label="이미지 확대" className="block w-full bg-none p-0 cursor-zoom-in">
-              <Image key={selected} src={selected} alt="product" width={900} height={1200} unoptimized priority onLoad={() => setMainLoaded(true)} style={{
+              <Image key={selected} src={selected} alt="product" width={900} height={1200} unoptimized priority onLoad={() => {
+                    setMainLoaded(true);
+                    setFirstLoaded(true);
+                }} style={{
                         width: '100%', height: 'auto', position: selectedBlur ? 'absolute' : 'static', inset: 0,
                         opacity: selectedBlur && !mainLoaded ? 0 : 1, transition: 'opacity 0.2s ease-in',
                     }}/>
