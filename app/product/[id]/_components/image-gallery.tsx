@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import Image from 'next/image';
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, } from 'lucide-react';
 import { useIsMobile } from '@/hooks/useIsMobile';
@@ -18,7 +18,8 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
     images: ProductImage[];
 }) {
     const isMobile = useIsMobile(1024);
-    const allImages = [
+    // 렌더마다 새 배열을 만들면 이걸 의존하는 effect(선택 초기화, 미리 받기)가 매번 다시 돌기 때문에 memo
+    const allImages = useMemo(() => [
         ...(mainImageUrl
             ? [
                 {
@@ -33,7 +34,7 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
             ]
             : []),
         ...images,
-    ];
+    ], [mainImageUrl, mainBlurDataUrl, images]);
     // 브라우저 캐시에 이미 있는 이미지는 <img>의 onLoad가 첫 페인트 전에 거의
     // 즉시 발동해서, opacity transition이 애니메이션할 시간도 없이 블러가 한
     // 프레임 번쩍였다가 뚝 끊기듯 원본으로 바뀌어 보임 — 그래서 렌더 전에
@@ -60,13 +61,13 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
         setSelectedBlur(first?.blurDataUrl ?? null);
         setMainLoaded(cached);
         setFirstLoaded(cached);
-    }, [mainImageUrl, images]);
+    }, [allImages]);
     // PC에서만: 첫 사진이 뜬 뒤 나머지 메인 이미지를 미리 받아 브라우저 캐시에 넣어둠 → 썸네일 클릭 시 바로 표시.
     // 아직 안 받은 사진을 클릭하면 새로 받기를 멈춰서 그 사진에 대역폭을 몰아주고, 뜨고 나면 그 다음 사진부터 이어서 받음.
     // 모바일(터치 기기)·데이터 절약 모드는 데이터 부담 때문에 하지 않음
     const prefetchRef = useRef<{ paused: boolean; cursor: number; order: string[]; resume: () => void } | null>(null);
     useEffect(() => {
-        if (!firstLoaded || typeof window === 'undefined')
+        if (!firstLoaded)
             return;
         const isDesktop = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
         const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
@@ -117,7 +118,7 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
             if (prefetchRef.current === state)
                 prefetchRef.current = null;
         };
-    }, [firstLoaded, mainImageUrl, images]);
+    }, [firstLoaded, allImages]);
     function resumePrefetch() {
         const state = prefetchRef.current;
         if (state?.paused) {
