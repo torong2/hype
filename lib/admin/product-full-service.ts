@@ -124,7 +124,7 @@ async function createDirectors(
           order: pkg.order,
           images: {
             create: pkg.images.map((img) => ({
-              webUrl: img.originalUrl,
+              webUrl: img.webUrl || img.originalUrl,
               originalUrl: img.originalUrl,
               thumbUrl: img.thumbUrl || null,
               blurDataUrl: img.blurDataUrl || null,
