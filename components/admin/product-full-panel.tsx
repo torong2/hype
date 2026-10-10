@@ -390,7 +390,7 @@ const MAX_UPLOAD_IMAGE_SIZE = 50 * 1024 * 1024;
 
 async function uploadImage(
   file: File,
-): Promise<{ url: string; thumbUrl: string | null; blurDataUrl?: string | null }> {
+): Promise<{ url: string; webUrl?: string | null; thumbUrl: string | null; blurDataUrl?: string | null }> {
   if (file.size > MAX_UPLOAD_IMAGE_SIZE) {
     throw new Error('이미지 용량이 너무 커요. 50MB 이하로 업로드해주세요.');
   }
