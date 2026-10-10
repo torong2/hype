@@ -1,7 +1,7 @@
 export const revalidate = 60;
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
-import { withProductNumbers } from '@/lib/product-number';
+import { productCardSelect, toProductCards } from '@/lib/product-card-data';
 import Header from '@/components/header';
 import { SyncBrand } from '@/components/brand-context';
 import HeroCarousel from '@/components/hero-carousel';
@@ -25,24 +25,12 @@ export default async function Home() {
     prisma.product.findMany({
       where: { section: 'Photographers in Jeju' },
       orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
-      select: {
-        id: true,
-        title: true,
-        imageUrl: true,
-        section: true,
-        directors: { select: { director: { select: { number: true } } } },
-      },
+      select: productCardSelect,
     }),
     prisma.product.findMany({
       where: { section: 'Photographers in Seoul' },
       orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
-      select: {
-        id: true,
-        title: true,
-        imageUrl: true,
-        section: true,
-        directors: { select: { director: { select: { number: true } } } },
-      },
+      select: productCardSelect,
     }),
     prisma.magazine.findMany({
       where: { published: true },
@@ -55,8 +43,8 @@ export default async function Home() {
       },
     }),
   ]);
-  const jejuWedding = withProductNumbers(jejuWeddingRaw);
-  const seoulWedding = withProductNumbers(seoulWeddingRaw);
+  const jejuWedding = toProductCards(jejuWeddingRaw);
+  const seoulWedding = toProductCards(seoulWeddingRaw);
   return (
     <div
       style={{
