@@ -10,6 +10,7 @@ const ALLOWED_PARTNER_ROLES = new Set(['hmu', 'dress', 'suit', 'bouquet', 'video
 
 export interface FullPackageImageInput {
     originalUrl: string;
+    webUrl?: string | null;
     thumbUrl?: string | null;
     blurDataUrl?: string | null;
     order: number;

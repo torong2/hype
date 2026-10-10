@@ -7,6 +7,7 @@ import Accordion from './accordion';
 type ProductImage = {
     id: number;
     url: string;
+    zoomUrl?: string;
     thumbUrl: string | null;
     blurDataUrl?: string | null;
     order: number;
@@ -52,7 +53,8 @@ export default function ProductGalleryLayout({ product, section, isPackageProduc
     const galleryImages: ProductImage[] = hasPackageImages
         ? packageImages.map((img, order) => ({
             id: img.id,
-            url: img.originalUrl,
+            url: img.webUrl,
+            zoomUrl: img.originalUrl,
             thumbUrl: img.thumbUrl,
             blurDataUrl: img.blurDataUrl,
             order,

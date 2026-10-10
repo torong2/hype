@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { uploadToR2 } from '@/lib/r2';
 import { getAdminId } from '@/lib/admin-auth';
-import { validateAndCompressImage, generateBlurDataUrl, ImageProcessingError, DEFAULT_RESIZE_WIDTH, DEFAULT_WEBP_QUALITY, THUMBNAIL_RESIZE_WIDTH, THUMBNAIL_WEBP_QUALITY, } from '@/lib/validate-image';
+import { validateAndCompressImage, generateBlurDataUrl, ImageProcessingError, DEFAULT_RESIZE_WIDTH, DEFAULT_WEBP_QUALITY, WEB_RESIZE_WIDTH, WEB_WEBP_QUALITY, THUMBNAIL_RESIZE_WIDTH, THUMBNAIL_WEBP_QUALITY, } from '@/lib/validate-image';
 
 const R2_PUBLIC_BASE_URL = process.env.R2_PUBLIC_BASE_URL ?? '';
 
@@ -28,14 +28,17 @@ export async function POST(request: NextRequest) {
 
     const uuid = crypto.randomUUID();
     const originalFilename = `product_full_${uuid}_original.webp`;
+    const webFilename = `product_full_${uuid}_web.webp`;
     const thumbFilename = `product_full_${uuid}_thumb.webp`;
 
     let originalBuf: Buffer;
+    let webBuf: Buffer;
     let thumbBuf: Buffer;
     let blurDataUrl: string;
     try {
-        [originalBuf, thumbBuf] = await Promise.all([
+        [originalBuf, webBuf, thumbBuf] = await Promise.all([
             validateAndCompressImage(file, { resize: DEFAULT_RESIZE_WIDTH, quality: DEFAULT_WEBP_QUALITY }),
+            validateAndCompressImage(file, { resize: WEB_RESIZE_WIDTH, quality: WEB_WEBP_QUALITY }),
             validateAndCompressImage(file, { resize: THUMBNAIL_RESIZE_WIDTH, quality: THUMBNAIL_WEBP_QUALITY }),
         ]);
         blurDataUrl = await generateBlurDataUrl(thumbBuf);
@@ -49,6 +52,7 @@ export async function POST(request: NextRequest) {
     try {
         await Promise.all([
             uploadToR2(originalFilename, originalBuf),
+            uploadToR2(webFilename, webBuf),
             uploadToR2(thumbFilename, thumbBuf),
         ]);
     }
@@ -58,6 +62,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
         url: `${R2_PUBLIC_BASE_URL}/${originalFilename}`,
+        webUrl: `${R2_PUBLIC_BASE_URL}/${webFilename}`,
         thumbUrl: `${R2_PUBLIC_BASE_URL}/${thumbFilename}`,
         blurDataUrl,
     }, { status: 201 });

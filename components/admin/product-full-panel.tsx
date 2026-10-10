@@ -263,6 +263,7 @@ const reorderBtnStyle: React.CSSProperties = {
 type ImgSlot = {
   _id?: string;
   url: string;
+  webUrl?: string | null;
   thumbUrl: string | null;
   blurDataUrl?: string | null;
   uploading?: boolean;
@@ -389,7 +390,7 @@ const MAX_UPLOAD_IMAGE_SIZE = 50 * 1024 * 1024;
 
 async function uploadImage(
   file: File,
-): Promise<{ url: string; thumbUrl: string | null; blurDataUrl?: string | null }> {
+): Promise<{ url: string; webUrl?: string | null; thumbUrl: string | null; blurDataUrl?: string | null }> {
   if (file.size > MAX_UPLOAD_IMAGE_SIZE) {
     throw new Error('이미지 용량이 너무 커요. 50MB 이하로 업로드해주세요.');
   }
@@ -450,6 +451,7 @@ function mapApiProductToForm(api: any): {
             priceNoSNS: pkg.isSinglePrice ? '' : String(pkg.priceNoSNS),
             images: pkg.images.map((i: any) => ({
               url: i.originalUrl,
+              webUrl: i.webUrl,
               thumbUrl: i.thumbUrl,
               blurDataUrl: i.blurDataUrl,
             })),
@@ -901,6 +903,7 @@ export default function ProductFullPanel({
             .filter((i) => i.url)
             .map((i, order) => ({
               originalUrl: i.url,
+              webUrl: i.webUrl,
               thumbUrl: i.thumbUrl,
               blurDataUrl: i.blurDataUrl,
               order,
@@ -1858,7 +1861,7 @@ function buildPreviewWeddingData(
           .filter((img) => img.url)
           .map((img, i) => ({
             id: -(i + 1),
-            webUrl: img.url,
+            webUrl: img.webUrl || img.url,
             originalUrl: img.url,
             thumbUrl: img.thumbUrl,
             blurDataUrl: img.blurDataUrl ?? null,
