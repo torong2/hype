@@ -124,10 +124,15 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
         setSelectedBlur(img.blurDataUrl ?? null);
         setMainLoaded(cached);
         const state = prefetchRef.current;
-        if (state && !cached) {
-            state.paused = true;
-            state.cursor = (state.order.indexOf(img.url) + 1) % state.order.length;
+        if (!state)
+            return;
+        if (cached) {
+            // 안 받은 사진을 눌러 멈춘 상태에서 이미 받아둔 사진으로 바꾸면, 앞 사진의 onLoad는 오지 않으므로 여기서 재개
+            resumePrefetch();
+            return;
         }
+        state.paused = true;
+        state.cursor = (state.order.indexOf(img.url) + 1) % state.order.length;
     }
     function scrollByStep(dir: -1 | 1) {
         const el = trackRef.current;
