@@ -22,11 +22,25 @@ export default function UserPanel() {
     const [loading, setLoading] = useState(true);
     const [query, setQuery] = useState('');
     useEffect(() => {
+        // 타이핑 중엔 호출하지 않고 멈춘 뒤 한 번만 조회 (열람 기록이 글자마다 쌓이지 않게)
+        let cancelled = false;
         setLoading(true);
-        fetch(`/api/admin/users?q=${encodeURIComponent(query)}`)
-            .then((res) => res.json())
-            .then((data) => setUsers(Array.isArray(data) ? data : []))
-            .finally(() => setLoading(false));
+        const timer = setTimeout(() => {
+            fetch(`/api/admin/users?q=${encodeURIComponent(query)}`)
+                .then((res) => res.json())
+                .then((data) => {
+                    if (!cancelled)
+                        setUsers(Array.isArray(data) ? data : []);
+                })
+                .finally(() => {
+                    if (!cancelled)
+                        setLoading(false);
+                });
+        }, 300);
+        return () => {
+            cancelled = true;
+            clearTimeout(timer);
+        };
     }, [query]);
     async function handleExportExcel() {
         const workbook = new ExcelJS.Workbook();
