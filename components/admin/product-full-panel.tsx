@@ -263,6 +263,7 @@ const reorderBtnStyle: React.CSSProperties = {
 type ImgSlot = {
   _id?: string;
   url: string;
+  webUrl?: string | null;
   thumbUrl: string | null;
   blurDataUrl?: string | null;
   uploading?: boolean;
