@@ -73,13 +73,15 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
         if (!isDesktop || saveData)
             return;
         const CONCURRENCY = 3;
+        // 사진이 아주 많은 갤러리에서 PC라도 과하게 받지 않도록 상한 (현재 최대 갤러리는 26장)
+        const MAX_PREFETCH = 30;
         const order = allImages.map((img) => img.url);
         const done = new Set<string>();
         const inFlight = new Map<string, HTMLImageElement>();
         let cancelled = false;
         const state = { paused: false, cursor: 0, order, resume: pump };
         function pump() {
-            while (!cancelled && !state.paused && inFlight.size < CONCURRENCY) {
+            while (!cancelled && !state.paused && inFlight.size < CONCURRENCY && done.size + inFlight.size < MAX_PREFETCH) {
                 let next: string | undefined;
                 for (let i = 0; i < order.length; i++) {
                     const url = order[(state.cursor + i) % order.length];
