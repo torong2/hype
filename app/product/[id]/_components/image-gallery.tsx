@@ -61,8 +61,10 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
         setMainLoaded(cached);
         setFirstLoaded(cached);
     }, [mainImageUrl, images]);
-    // PC에서만: 첫 사진이 뜬 뒤 나머지 메인 이미지를 한 장씩 미리 받아 브라우저 캐시에 넣어둠
-    // → 썸네일 클릭 시 블러 없이 바로 표시. 모바일(터치 기기)·데이터 절약 모드는 데이터 부담 때문에 하지 않음
+    // PC에서만: 첫 사진이 뜬 뒤 나머지 메인 이미지를 미리 받아 브라우저 캐시에 넣어둠 → 썸네일 클릭 시 바로 표시.
+    // 아직 안 받은 사진을 클릭하면 새로 받기를 멈춰서 그 사진에 대역폭을 몰아주고, 뜨고 나면 그 다음 사진부터 이어서 받음.
+    // 모바일(터치 기기)·데이터 절약 모드는 데이터 부담 때문에 하지 않음
+    const prefetchRef = useRef<{ paused: boolean; cursor: number; order: string[]; resume: () => void } | null>(null);
     useEffect(() => {
         if (!firstLoaded || typeof window === 'undefined')
             return;
@@ -70,29 +72,62 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
         const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
         if (!isDesktop || saveData)
             return;
+        const CONCURRENCY = 3;
+        const order = allImages.map((img) => img.url);
+        const done = new Set<string>();
+        const inFlight = new Set<string>();
         let cancelled = false;
-        (async () => {
-            for (const img of allImages) {
-                if (cancelled)
+        const state = { paused: false, cursor: 0, order, resume: pump };
+        function pump() {
+            while (!cancelled && !state.paused && inFlight.size < CONCURRENCY) {
+                let next: string | undefined;
+                for (let i = 0; i < order.length; i++) {
+                    const url = order[(state.cursor + i) % order.length];
+                    if (!done.has(url) && !inFlight.has(url)) {
+                        next = url;
+                        break;
+                    }
+                }
+                if (!next)
                     return;
-                await new Promise<void>((resolve) => {
-                    const preload = new window.Image();
-                    preload.fetchPriority = 'low';
-                    preload.onload = () => resolve();
-                    preload.onerror = () => resolve();
-                    preload.src = img.url;
-                });
+                const url = next;
+                inFlight.add(url);
+                const preload = new window.Image();
+                preload.fetchPriority = 'low';
+                preload.onload = preload.onerror = () => {
+                    inFlight.delete(url);
+                    done.add(url);
+                    pump();
+                };
+                preload.src = url;
             }
-        })();
+        }
+        prefetchRef.current = state;
+        pump();
         return () => {
             cancelled = true;
+            if (prefetchRef.current === state)
+                prefetchRef.current = null;
         };
     }, [firstLoaded, mainImageUrl, images]);
+    function resumePrefetch() {
+        const state = prefetchRef.current;
+        if (state?.paused) {
+            state.paused = false;
+            state.resume();
+        }
+    }
     function selectImage(img: { url: string; zoomUrl?: string; blurDataUrl?: string | null }) {
+        const cached = isCached(img.url);
         setSelected(img.url);
         setSelectedZoomUrl(img.zoomUrl ?? img.url);
         setSelectedBlur(img.blurDataUrl ?? null);
-        setMainLoaded(isCached(img.url));
+        setMainLoaded(cached);
+        const state = prefetchRef.current;
+        if (state && !cached) {
+            state.paused = true;
+            state.cursor = (state.order.indexOf(img.url) + 1) % state.order.length;
+        }
     }
     function scrollByStep(dir: -1 | 1) {
         const el = trackRef.current;
@@ -139,7 +174,8 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
               <Image key={selected} src={selected} alt="product" width={900} height={1200} unoptimized priority onLoad={() => {
                     setMainLoaded(true);
                     setFirstLoaded(true);
-                }} style={{
+                    resumePrefetch();
+                }} onError={resumePrefetch} style={{
                         width: '100%', height: 'auto', position: selectedBlur ? 'absolute' : 'static', inset: 0,
                         opacity: selectedBlur && !mainLoaded ? 0 : 1, transition: 'opacity 0.2s ease-in',
                     }}/>
