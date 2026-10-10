@@ -1,9 +1,4 @@
 export const revalidate = 60;
-// 빌드 때 미리 만들 페이지는 없지만, 빈 배열을 내보내야 [id] 페이지가 첫 방문 시 한 번 그려진 뒤
-// revalidate 동안 캐시됨 (없으면 Next 15가 매 요청 새로 그리는 동적 페이지로 빌드함)
-export function generateStaticParams() {
-    return [];
-}
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import Header from '@/components/header';
