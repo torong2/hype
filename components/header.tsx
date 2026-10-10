@@ -82,6 +82,16 @@ const NAV_LINKS: Record<Brand, {
                     href: '/products?section=Casual%20Photoshoot%20in%20Seoul',
                     indent: true,
                 },
+                {
+                    label: '• Gyeongju',
+                    href: '/products?section=Casual%20Photoshoot%20in%20Gyeongju',
+                    indent: true,
+                },
+                {
+                    label: '• Busan',
+                    href: '/products?section=Casual%20Photoshoot%20in%20Busan',
+                    indent: true,
+                },
             ],
         },
         { label: 'Editorial', href: '/editorial?brand=hype-snap' },
