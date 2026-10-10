@@ -29,8 +29,13 @@ export function validateMagicBytes(buffer: Buffer, mimeType: string): boolean {
     return false;
 }
 export const SHARP_OPTIONS = { limitInputPixels: 40000000 } as const;
+// 확대(zoom) 보기용 원본 — 화질 우선
 export const DEFAULT_RESIZE_WIDTH = 1920;
 export const DEFAULT_WEBP_QUALITY = 78;
+// 갤러리 평소 노출용 — 실제 화면에 900px 폭 정도로 표시되므로 레티나 디스플레이
+// 감안해도 1200px면 충분. originalUrl보다 훨씬 가벼운 파일을 따로 서빙하기 위함
+export const WEB_RESIZE_WIDTH = 1200;
+export const WEB_WEBP_QUALITY = 78;
 export const HERO_RESIZE_WIDTH = 3840;
 export const HERO_WEBP_QUALITY = 90;
 export const THUMBNAIL_RESIZE_WIDTH = 640;
