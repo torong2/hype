@@ -4,11 +4,20 @@ import Link from 'next/link';
 const WHATSAPP_URL = 'http://Wa.me/+821062695990';
 const WECHAT_URL = 'https://u.wechat.com/kAo3Jp9jOyXemuB2BBeo6Vc?s=2';
 const LINE_URL = 'https://line.me/ti/p/MxawLJXY5t';
-export default function ReviewInquirySidebar() {
+// 웨딩은 그린, 스냅은 키컬러 블루. 보조 문구는 각 배경색 위에서 읽히는 연한 톤
+const BRAND_COLORS = {
+    'hype-wedding': { accent: '#2d5a45', subtle: '#cfe3d8' },
+    'hype-snap': { accent: '#055085', subtle: '#cfe0ee' },
+} as const;
+export default function ReviewInquirySidebar({ brand }: {
+    brand: 'hype-wedding' | 'hype-snap';
+}) {
+    const { accent, subtle } = BRAND_COLORS[brand];
+    const inquiryHref = brand === 'hype-snap' ? '/inquiry?brand=hype-snap' : '/inquiry';
     return (<div className="review-inquiry-sidebar" style={{
             position: 'sticky',
             top: 100,
-            background: '#2d5a45',
+            background: accent,
             padding: 24,
             color: '#fff',
         }}>
@@ -23,17 +32,17 @@ export default function ReviewInquirySidebar() {
       </h2>
       <p style={{
             fontSize: 13,
-            color: '#cfe3d8',
+            color: subtle,
             margin: '0 0 16px',
             textAlign: 'center',
         }}>
         We&apos;ll be in touch within 1–2 business days.
       </p>
-      <Link href="/inquiry" style={{
+      <Link href={inquiryHref} style={{
             display: 'block',
             textAlign: 'center',
             background: '#fff',
-            color: '#2d5a45',
+            color: accent,
             borderRadius: 8,
             padding: '10px 0',
             fontSize: 14,
@@ -49,7 +58,7 @@ export default function ReviewInquirySidebar() {
         }}/>
       <p style={{
             fontSize: 12,
-            color: '#cfe3d8',
+            color: subtle,
             margin: '0 0 10px',
             textAlign: 'center',
         }}>
