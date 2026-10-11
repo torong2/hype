@@ -1,12 +1,12 @@
 import sharp from 'sharp';
-export const ALLOWED_IMAGE_MIME = new Set([
+const ALLOWED_IMAGE_MIME = new Set([
     'image/jpeg',
     'image/png',
     'image/webp',
     'image/gif',
 ]);
-export const MAX_IMAGE_SIZE = 50 * 1024 * 1024;
-export function validateMagicBytes(buffer: Buffer, mimeType: string): boolean {
+const MAX_IMAGE_SIZE = 50 * 1024 * 1024;
+function validateMagicBytes(buffer: Buffer, mimeType: string): boolean {
     if (buffer.length < 12)
         return false;
     if (mimeType === 'image/jpeg') {
@@ -28,7 +28,7 @@ export function validateMagicBytes(buffer: Buffer, mimeType: string): boolean {
     }
     return false;
 }
-export const SHARP_OPTIONS = { limitInputPixels: 40000000 } as const;
+const SHARP_OPTIONS = { limitInputPixels: 40000000 } as const;
 // 확대(zoom) 보기용 원본 — 화질 우선
 export const DEFAULT_RESIZE_WIDTH = 1920;
 export const DEFAULT_WEBP_QUALITY = 78;
@@ -48,8 +48,8 @@ export class ImageProcessingError extends Error {
         this.status = status;
     }
 }
-export const BLUR_RESIZE_WIDTH = 16;
-export const BLUR_WEBP_QUALITY = 40;
+const BLUR_RESIZE_WIDTH = 16;
+const BLUR_WEBP_QUALITY = 40;
 export async function generateBlurDataUrl(buffer: Buffer): Promise<string> {
     const blurBuf = await sharp(buffer, SHARP_OPTIONS)
         .resize(BLUR_RESIZE_WIDTH)
