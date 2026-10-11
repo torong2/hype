@@ -26,6 +26,8 @@ async function verifyAdminPanel(request: NextRequest) {
   }
 }
 
+// 미들웨어는 Edge 런타임이라 Prisma로 DB를 볼 수 없어서 여기서는 토큰 서명만 확인함
+// 계정 비활성화나 role 변경은 각 API에서 lib/admin-auth의 getAdminId/requireMaster가 DB 기준으로 다시 확인
 async function verifyAdminApi(request: NextRequest) {
   const { pathname } = request.nextUrl;
 

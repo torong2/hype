@@ -41,6 +41,8 @@ export const deleteFileFromR2 = async (urlOrKey: string) => {
     if (!urlOrKey)
         return;
     let key = urlOrKey;
+    // 공개 도메인이 r2.dev에서 커스텀 도메인으로 바뀌어도 예전 주소로 저장된 파일까지 지울 수 있게
+    // 호스트는 무시하고 경로만 키로 씀
     if (key.startsWith('http')) {
         try {
             key = new URL(key).pathname.replace(/^\//, '');
