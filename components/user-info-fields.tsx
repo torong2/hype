@@ -7,6 +7,7 @@ import PrivacyPolicyModal from '@/components/privacy-policy-modal';
 import TermsOfServiceModal from '@/components/terms-of-service-modal';
 import PrivacyPolicyContent from '@/components/privacy-policy-content';
 import TermsOfServiceContent from '@/components/terms-of-service-content';
+// 성별 '선택 안 함'은 서버가 이미 허용하는 'other' 값을 그대로 씀
 const PREFER_NOT_TO_SAY = 'other';
 export type UserInfoValues = {
     firstName: string;
@@ -42,6 +43,7 @@ export default function UserInfoFields({ values, errors, phoneValue, onChange, o
     const normalBorder = 'border-gray-200 focus:border-gray-900';
     const [showPrivacyModal, setShowPrivacyModal] = useState(false);
     const [showTermsModal, setShowTermsModal] = useState(false);
+    // 이용약관과 개인정보처리방침 둘 다 동의해야 termsAgreement가 true, 바깥(onChange)에는 합친 값만 넘김
     const [tosAgreed, setTosAgreed] = useState(false);
     const [privacyAgreed, setPrivacyAgreed] = useState(false);
     function updateConsent(tos: boolean, privacy: boolean) {
