@@ -6,6 +6,7 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import CountryCombobox from '@/components/country-combobox';
 import { isStrongGuestPassword, GUEST_PASSWORD_HINT } from '@/lib/guest-password';
+import { REVIEW_NAME_MAX, REVIEW_CONTENT_MAX, GUEST_PASSWORD_MAX } from '@/lib/review-validation';
 type Director = {
   id: number;
   number: string;
@@ -306,6 +307,7 @@ export default function ReviewForm({
         <textarea
           style={{ ...(errors.content ? errorInputStyle : inputStyle), minHeight: 160, resize: 'vertical' }}
           value={content}
+          maxLength={REVIEW_CONTENT_MAX}
           onChange={(e) => {
             setContent(e.target.value);
             setErrors((prev) => ({ ...prev, content: false }));
@@ -340,6 +342,7 @@ export default function ReviewForm({
             <input
               style={errors.guestName ? errorInputStyle : inputStyle}
               value={guestName}
+              maxLength={REVIEW_NAME_MAX}
               onChange={(e) => {
                 setGuestName(e.target.value);
                 setErrors((prev) => ({ ...prev, guestName: false }));
@@ -354,6 +357,7 @@ export default function ReviewForm({
               style={errors.guestPassword ? errorInputStyle : inputStyle}
               type="password"
               value={guestPassword}
+              maxLength={GUEST_PASSWORD_MAX}
               onChange={(e) => {
                 setGuestPassword(e.target.value);
                 setErrors((prev) => ({ ...prev, guestPassword: false, guestPasswordConfirm: false }));
@@ -367,6 +371,7 @@ export default function ReviewForm({
               style={errors.guestPasswordConfirm ? errorInputStyle : inputStyle}
               type="password"
               value={guestPasswordConfirm}
+              maxLength={GUEST_PASSWORD_MAX}
               onChange={(e) => {
                 setGuestPasswordConfirm(e.target.value);
                 setErrors((prev) => ({ ...prev, guestPasswordConfirm: false }));
