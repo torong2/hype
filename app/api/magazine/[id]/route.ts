@@ -12,31 +12,6 @@ function parseId(id: string): number | null {
         return null;
     return n;
 }
-export async function GET(request: NextRequest, props: {
-    params: Promise<{
-        id: string;
-    }>;
-}) {
-    const { id } = await props.params;
-    const idNum = parseId(id);
-    if (idNum === null) {
-        return badRequest('magazine/:id', 'invalid id');
-    }
-    const magazine = await prisma.magazine.findUnique({
-        where: { id: idNum },
-        include: { images: { orderBy: { order: 'asc' } } },
-    });
-    if (!magazine) {
-        return NextResponse.json({ error: 'Page not found' }, { status: 404 });
-    }
-    if (!magazine.published) {
-        const session = await auth();
-        if (!isMagazineMaster(session)) {
-            return NextResponse.json({ error: 'Page not found' }, { status: 404 });
-        }
-    }
-    return NextResponse.json(magazine);
-}
 export async function PATCH(request: NextRequest, props: {
     params: Promise<{
         id: string;

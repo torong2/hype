@@ -1,4 +1,4 @@
-export const GUEST_PASSWORD_RULE = /^.{4,}$/;
+const GUEST_PASSWORD_RULE = /^.{4,}$/;
 
 export const GUEST_PASSWORD_HINT =
   'Must be at least 4 characters.';

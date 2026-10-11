@@ -1,7 +1,6 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
 import { useIsMobile } from '@/hooks/useIsMobile';
-import { Space } from 'lucide-react';
 const CATEGORIES = [
   'Booking & Planning',
   'Photography & Styling',

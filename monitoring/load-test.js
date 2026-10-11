@@ -14,7 +14,7 @@ const BASE_URL = __ENV.BASE_URL || 'http://localhost:3000';
 export default function () {
   http.get(`${BASE_URL}/`);
   http.get(`${BASE_URL}/review`);
-  http.get(`${BASE_URL}/magazine`);
+  http.get(`${BASE_URL}/editorial`);
   http.get(`${BASE_URL}/packages`);
   http.get(`${BASE_URL}/wedding`);
   sleep(1);

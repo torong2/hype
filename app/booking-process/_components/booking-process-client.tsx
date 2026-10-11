@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import Image from 'next/image';
-import { useSearchParams } from 'next/navigation';
 import CtaButton from '@/components/cta-button';
 type Step = {
   icon: string;
@@ -205,9 +204,6 @@ function useReplayReveal(ref: React.RefObject<HTMLElement | null>) {
 export default function BookingProcessClient() {
   const processRef = useRef<HTMLDivElement>(null);
   useReplayReveal(processRef);
-  const searchParams = useSearchParams();
-  const brand = searchParams.get('brand');
-  const inquiryHref = brand ? `/inquiry?brand=${brand}` : '/inquiry';
   const row1 = STEPS.slice(0, 3);
   const row2 = STEPS.slice(3, 7);
   return (
