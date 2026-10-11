@@ -168,6 +168,9 @@ function StepRow({ steps, startNum }: { steps: Step[]; startNum: number }) {
     </div>
   );
 }
+// 섹션 전체가 아니라 [data-reveal] 요소를 하나씩 관찰함
+// 섹션이 화면보다 길어서 섹션 단위 threshold로는 들어오고 나가는 시점이 제대로 안 잡힘
+// booking-process, inquiry, partnership에 같은 훅이 각각 복사돼 있어서 고칠 때 세 곳 다 봐야 함
 function useReplayReveal(ref: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = ref.current;

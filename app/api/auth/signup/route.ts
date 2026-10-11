@@ -20,6 +20,7 @@ export async function POST(req: NextRequest) {
     if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return NextResponse.json({ success: false, message: 'Invalid email' }, { status: 400 });
     }
+    // 회원 비밀번호 규칙 reset-password, user/me, app/signup/page.tsx에도 같은 정규식이 따로 있어서 바꿀 때 같이 바꿔야 함
     const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
     if (typeof password !== 'string' || !PASSWORD_RULE.test(password)) {
         return NextResponse.json({
@@ -122,6 +123,7 @@ export async function POST(req: NextRequest) {
             (error as {
                 code: string;
             }).code === 'P2002') {
+            // 이메일 중복(동시에 두 번 가입 요청 등) 위 existing 분기와 같은 응답을 줘서 가입 여부를 알 수 없게 함
             return NextResponse.json({ success: true, message: 'If this email is already registered, please sign in instead.' }, { status: 200 });
         }
         console.error('Signup error');

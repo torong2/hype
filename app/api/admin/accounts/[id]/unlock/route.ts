@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireMaster } from '@/lib/admin-auth';
 import { prisma } from '@/lib/prisma';
 import { resetRateLimit } from '@/lib/rate-limit';
+// 로그인 시도 제한(15분에 10번)에 걸린 하위 계정을 마스터가 바로 풀어주는 용도
+// 마스터 계정은 여기서 못 풀고 제한 시간이 지나야 풀림
 export async function POST(request: NextRequest, { params }: {
     params: Promise<{
         id: string;

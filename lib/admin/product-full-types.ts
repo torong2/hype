@@ -1,3 +1,4 @@
+// 섹션 이름 끝의 ' in <지역>'이 상품 번호 앞 지역명이 됨 (lib/product-number.ts), 형식을 바꾸면 번호 표시도 바뀜
 const ALLOWED_SECTIONS = new Set([
     'Photographers in Jeju',
     'Photographers in Seoul',

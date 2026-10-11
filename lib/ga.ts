@@ -1,6 +1,7 @@
 import { BetaAnalyticsDataClient } from '@google-analytics/data';
 const propertyId = process.env.GA_PROPERTY_ID;
 const clientEmail = process.env.GA_CLIENT_EMAIL;
+// .env에는 줄바꿈이 '\n' 두 글자 그대로 들어가 있어서 실제 줄바꿈으로 바꿔야 키가 인식됨
 const privateKey = process.env.GA_PRIVATE_KEY?.replace(/\\n/g, '\n');
 let client: BetaAnalyticsDataClient | null = null;
 function getClient() {
@@ -42,6 +43,7 @@ export async function getGaSummary(): Promise<GaSummary> {
         runRangeReport('today', 'today'),
         runRangeReport('7daysAgo', 'today'),
         runRangeReport('30daysAgo', 'today'),
+        // GA4가 받는 가장 이른 날짜, 속성을 만들기 전 데이터는 없어서 결과적으로 "처음부터 지금까지"가 됨
         runRangeReport('2015-08-14', 'today'),
     ]);
     return { today, last7Days, last30Days, allTime };
@@ -75,6 +77,7 @@ export async function getGaDaily(days: number): Promise<GaDailyPoint[]> {
             pageViews: Number(row.metricValues?.[1]?.value ?? 0),
         });
     }
+    // GA는 방문이 있었던 날짜만 돌려줘서, 그래프가 요청한 일수만큼 그려지도록 빈 날짜는 0으로 채움
     const points: GaDailyPoint[] = [];
     for (let i = days - 1; i >= 0; i--) {
         const d = new Date();

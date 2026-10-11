@@ -19,7 +19,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         if (typeof rawEmail !== 'string' || typeof password !== 'string') return null;
         const email = rawEmail.trim().toLowerCase();
 
-        // 계정+IP 둘 다 제한 — 특정 계정 노리는 것과, 한 IP로 여러 계정 돌려 찍는 것 둘 다 방어.
+        // 계정+IP 둘 다 제한 특정 계정 노리는 것과, 한 IP로 여러 계정 돌려 찍는 것 둘 다 방어.
         // 시간 지나면 자동 해제되는 방식이라 별도 잠금 해제 절차가 필요 없음.
         const ip = getClientIp(request as Request);
         const emailOk = checkRateLimit(
@@ -40,6 +40,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const isValid = await bcrypt.compare(password, user.password);
         if (!isValid) return null;
 
+        // 매거진과 리뷰 관리용 master 회원(minju@admin.com 등)은 prisma/seed.ts로 DB에 바로 만들어서
+        // emailVerified가 비어 있음, 이 계정들까지 막히지 않게 예외 처리
         if (!user.emailVerified && user.role !== 'master') {
           throw new Error('EmailNotVerified');
         }
@@ -87,7 +89,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           select: { role: true, updatedAt: true },
         });
         if (!dbUser) {
-          // 계정이 삭제됨 — 세션 무효화
+          // 계정이 삭제됨 세션 무효화
           return null;
         }
         const checkedAt = (token.roleCheckedAt as number | undefined) ?? 0;

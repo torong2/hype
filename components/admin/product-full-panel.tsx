@@ -757,7 +757,7 @@ export default function ProductFullPanel({
         if (next === d.packages) return d;
         moved = true;
         // "Package A" 같은 기본 이름을 그대로 쓰던 패키지만 새 위치에 맞게
-        // 이름을 다시 붙임 — 관리자가 직접 커스텀한 이름은 그대로 둠
+        // 이름을 다시 붙임 관리자가 직접 커스텀한 이름은 그대로 둠
         const renamed = next.map((p, idx) => {
           if (!/^Package [A-F]$/.test(p.name)) return p;
           const letter = PKG_LETTERS[idx] ?? String(idx + 1);
@@ -796,7 +796,7 @@ export default function ProductFullPanel({
       const slotId = nextId();
       // pkg.images를 바깥 클로저(directors)에서 읽으면 이전 반복에서 추가한
       // 슬롯이 아직 반영 안 된 스냅샷이라, 여러 파일을 한 번에 선택하면 뒤에
-      // 추가된 파일이 앞서 추가된 자리를 덮어써버림 — 항상 최신 prev를 써야 함
+      // 추가된 파일이 앞서 추가된 자리를 덮어써버림 항상 최신 prev를 써야 함
       setDirectors((prev) =>
         prev.map((d, i) => {
           if (i !== dirIndex) return d;
@@ -1771,7 +1771,7 @@ export default function ProductFullPanel({
 }
 
 // 아직 저장하지 않은 폼 상태를 실제 상세페이지 컴포넌트(WeddingDetail/ImageGallery)에 그대로
-// 태워서 미리보기로 보여줌 — 실제 DB id가 없는 상태라 임의의 음수 id를 부여해 구분만 함
+// 태워서 미리보기로 보여줌 실제 DB id가 없는 상태라 임의의 음수 id를 부여해 구분만 함
 function buildPreviewWeddingData(
   directors: DirectorForm[],
   productPosition: number,

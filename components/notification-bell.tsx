@@ -25,6 +25,7 @@ function BellIcon() {
     </svg>);
 }
 export default function NotificationBell({ open, onToggle, onClose, }: {
+    // 헤더의 계정 드롭다운과 동시에 열리지 않게 열림 상태는 header.tsx가 관리
     open: boolean;
     onToggle: () => void;
     onClose: () => void;

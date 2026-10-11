@@ -3,12 +3,12 @@ import { prisma } from '@/lib/prisma';
 import { auth } from '@/auth';
 import bcrypt from 'bcryptjs';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
-import { isStrongGuestPassword } from '@/lib/guest-password';
 import { badRequest } from '@/lib/api-errors';
-import { stripPassword, REVIEW_LOCATIONS } from '@/lib/review-queries';
-const ALLOWED_PRODUCT_TYPES = new Set(['wedding', 'snap']);
+import { stripPassword } from '@/lib/review-queries';
+import { validateNewReview, validateGuestCredentials } from '@/lib/review-validation';
 export async function POST(request: NextRequest) {
     const ip = getClientIp(request);
+    // 로그인 없이도 작성할 수 있어서 IP당 10분에 5개로 제한
     if (!checkRateLimit(`review:${ip}`, 5, 10 * 60 * 1000)) {
         return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
     }
@@ -20,19 +20,11 @@ export async function POST(request: NextRequest) {
     catch {
         return badRequest('reviews', 'invalid JSON body');
     }
-    const { content, country, shootingDate, productType, location, rating, directorId, name, password, } = body;
-    if (!content || !country || !shootingDate) {
-        return badRequest('reviews', 'missing required fields');
+    const fields = validateNewReview(body);
+    if (!fields.ok) {
+        return badRequest('reviews', fields.error);
     }
-    if (typeof content !== 'string' || content.length > 5000) {
-        return badRequest('reviews', 'content must be 5000 characters or fewer');
-    }
-    if (!ALLOWED_PRODUCT_TYPES.has(productType)) {
-        return badRequest('reviews', 'invalid productType');
-    }
-    if (!REVIEW_LOCATIONS.has(location)) {
-        return badRequest('reviews', 'invalid location');
-    }
+    const { content, country, shootingDate, productType, location, rating, directorId } = fields.data;
     let finalUserId: string | null = null;
     let finalName: string;
     let hashedPassword: string | null = null;
@@ -41,24 +33,17 @@ export async function POST(request: NextRequest) {
         finalName = session.user.name ?? '';
     }
     else {
-        if (!name || !password) {
-            return badRequest('reviews', 'name and password are required');
+        const guest = validateGuestCredentials(body.name, body.password);
+        if (!guest.ok) {
+            return badRequest('reviews', guest.error);
         }
-        if (!isStrongGuestPassword(password)) {
-            return badRequest('reviews', 'password must be at least 8 characters and include a special character');
-        }
-        finalName = name;
-        hashedPassword = await bcrypt.hash(password, 12);
-    }
-    if (rating !== undefined && rating !== null) {
-        if (typeof rating !== 'number' || rating < 1 || rating > 5) {
-            return badRequest('reviews', 'rating must be between 1 and 5');
-        }
-    }
-    if (directorId && !Number.isInteger(Number(directorId))) {
-        return badRequest('reviews', 'invalid directorId');
+        finalName = guest.data.name;
+        hashedPassword = await bcrypt.hash(guest.data.password, 12);
     }
     try {
+        if (directorId !== null && (await prisma.director.count({ where: { id: directorId } })) === 0) {
+            return badRequest('reviews', 'director not found');
+        }
         const review = await prisma.review.create({
             data: {
                 content,
@@ -67,10 +52,10 @@ export async function POST(request: NextRequest) {
                 shootingDate,
                 productType,
                 location,
-                rating: rating ?? null,
+                rating,
                 password: hashedPassword,
                 userId: finalUserId,
-                directorId: directorId ? Number(directorId) : null,
+                directorId,
             },
         });
         const safeReview = stripPassword(review);

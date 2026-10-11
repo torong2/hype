@@ -14,6 +14,7 @@ export async function POST(request: NextRequest, props: {
         id: string;
     }>;
 }) {
+    // 비회원 비밀번호는 4자 이상이면 돼서 짧을 수 있음, 대입 시도를 막으려고 IP당 10분에 10번으로 제한
     const ip = getClientIp(request);
     if (!checkRateLimit(`verify-password:${ip}`, 10, 10 * 60 * 1000)) {
         return NextResponse.json({ error: 'Too many requests' }, { status: 429 });

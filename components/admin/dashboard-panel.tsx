@@ -731,6 +731,7 @@ export default function DashboardPanel({ onNavigation, isMobile, }: {
         </>)}
     </div>);
 }
+// 일별 방문자 그래프, 차트 라이브러리 없이 SVG로 직접 그림
 function VisitorChart({ data }: {
     data: GaDailyPoint[];
 }) {
@@ -753,6 +754,7 @@ function VisitorChart({ data }: {
     const chartWidth = width - paddingLeft;
     const chartHeight = height - paddingBottom - paddingTop;
     const rawMax = Math.max(...data.map((d) => d.activeUsers), 1);
+    // 눈금 4칸이 정수로 떨어지게 최댓값을 4의 배수로 올림 (3 → 4, 27 → 28)
     const maxValue = Math.ceil(rawMax / 4) * 4 || 4;
     const stepX = data.length > 1 ? chartWidth / (data.length - 1) : 0;
     const points = data.map((d, i) => ({
@@ -797,7 +799,7 @@ function VisitorChart({ data }: {
             const isHovered = hoverIndex === i;
             return (<g key={d.date}>
               <circle cx={x} cy={y} r={isHovered ? 4.5 : 3} fill="#7f7f7f" stroke="#fff" strokeWidth={isHovered ? 1.5 : 0}/>
-              
+              {/* 점이 작아서 마우스를 올리기 쉽게 더 큰 투명 원으로 호버 영역을 잡음 */}
               <circle cx={x} cy={y} r={10} fill="transparent" pointerEvents="all" style={{ cursor: 'pointer' }} onMouseEnter={() => setHoverIndex(i)} onMouseLeave={() => setHoverIndex((cur) => (cur === i ? null : cur))}/>
               <text x={x} y={height - 6} fontSize={9} textAnchor="middle" fill="#666">
                 {`${d.date.split('-')[1]}/${d.date.split('-')[2]}`}
