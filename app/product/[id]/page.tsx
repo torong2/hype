@@ -89,6 +89,7 @@ export default async function ProductDetailPage({ params }: Props) {
                 priceNoSNS: 0,
                 hasPriceSNS: pkg.priceSNS > 0,
                 hasPriceNoSNS: pkg.priceNoSNS > 0,
+                // SNS 동의/비동의 구분 없이 가격이 하나인 작가는 화면에서 Agree/Decline 두 칸 대신 Package Price 한 칸으로 보여줌
                 isSinglePrice: pkg.isSinglePrice,
             })));
             return { directors, packages };

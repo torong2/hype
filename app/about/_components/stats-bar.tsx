@@ -78,6 +78,8 @@ function StatColumn({
   const classes = `relative w-full min-w-0 min-h-[175px] flex flex-col items-center text-center ${dividerClass}`;
   return (
     <div className={classes}>
+      {/* 구분선을 컬럼 사이 간격(gap-x-15, 60px) 정중앙에 두려고 오른쪽 바깥으로 30px 밀어서 그림 */}
+      {/* border-r을 쓰면 패딩에 따라 선이 텍스트 쪽으로 치우쳐 보임 */}
       {showDivider && (
         <span className="hidden lg:block absolute top-0 h-[160px] right-[-30px] w-px bg-black" />
       )}

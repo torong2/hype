@@ -147,6 +147,7 @@ export default function WeddingDetail({
       return;
     }
     const controller = new AbortController();
+    // 서버(page.tsx)는 가격을 0으로 내려주고, 로그인한 경우에만 인증이 필요한 /pricing에서 실제 금액을 받아옴
     fetch(`/api/products/${productId}/pricing`, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then(

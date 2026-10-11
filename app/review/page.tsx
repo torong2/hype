@@ -63,6 +63,7 @@ export default async function ReviewPage({
     }),
   ]);
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  // 리뷰 카드의 작가 배지 (예: Jeju 01), api/reviews/featured에도 같은 함수가 있어서 형식을 바꾸면 둘 다 바꿔야 함
   const formatDirectorBadge = (
     director: { number: string; location: string | null } | null,
   ) => {
