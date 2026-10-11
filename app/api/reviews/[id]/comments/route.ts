@@ -4,7 +4,7 @@ import { auth } from '@/auth';
 import bcrypt from 'bcryptjs';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { buildCommentTree } from '@/lib/comment-tree';
-import { isStrongGuestPassword } from '@/lib/guest-password';
+import { validateGuestCredentials } from '@/lib/review-validation';
 import { badRequest } from '@/lib/api-errors';
 function parseId(id: string): number | null {
     const n = Number(id);
@@ -90,14 +90,13 @@ export async function POST(request: NextRequest, props: {
         finalAuthorName = session.user.name ?? '';
     }
     else {
-        if (!authorName || !password) {
-            return badRequest('reviews/:id/comments', 'authorName and password are required');
+        // 비회원 리뷰와 같은 규칙 (이름 1~50자, 비밀번호 문자열 4~100자)
+        const guest = validateGuestCredentials(authorName, password);
+        if (!guest.ok) {
+            return badRequest('reviews/:id/comments', guest.error);
         }
-        if (!isStrongGuestPassword(password)) {
-            return badRequest('reviews/:id/comments', 'password must be at least 8 characters and include a special character');
-        }
-        finalAuthorName = authorName;
-        hashedPassword = await bcrypt.hash(password, 12);
+        finalAuthorName = guest.data.name;
+        hashedPassword = await bcrypt.hash(guest.data.password, 12);
     }
     try {
         const comment = await prisma.comment.create({
