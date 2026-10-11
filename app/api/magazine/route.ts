@@ -5,18 +5,6 @@ import { isMagazineMaster } from '@/lib/magazine-auth';
 import { sanitizeMagazineHtml } from '@/lib/magazine-sanitize';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { badRequest } from '@/lib/api-errors';
-export async function GET() {
-    try {
-        const magazine = await prisma.magazine.findMany({
-            where: { published: true },
-        });
-        return NextResponse.json(magazine);
-    }
-    catch (e) {
-        console.error('[GET /api/products]', e instanceof Error ? e.message : e);
-        return NextResponse.json({ error: 'No result found' }, { status: 500 });
-    }
-}
 export async function POST(request: NextRequest) {
     const session = await auth();
     if (!isMagazineMaster(session)) {

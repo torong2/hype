@@ -3,16 +3,6 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import PrivacyPolicyModal from '@/components/privacy-policy-modal';
 import TermsOfServiceModal from '@/components/terms-of-service-modal';
-function ChevronDownIcon({ open }: {
-    open: boolean;
-}) {
-    return (<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{
-            transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
-            transition: 'transform 0.25s',
-        }}>
-      <polyline points="6 9 12 15 18 9"/>
-    </svg>);
-}
 export default function HomeFooter() {
     const [showPrivacyModal, setShowPrivacyModal] = useState(false);
     const [showTermsModal, setShowTermsModal] = useState(false);

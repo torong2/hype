@@ -26,10 +26,3 @@ export const secondaryButtonStyle: CSSProperties = {
     color: '#000',
     border: '1px solid #000',
 };
-
-export const dangerButtonStyle: CSSProperties = {
-    ...BASE,
-    background: '#fff',
-    color: '#c0392b',
-    border: '1px solid #c0392b',
-};

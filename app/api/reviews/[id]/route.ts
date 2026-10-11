@@ -13,26 +13,6 @@ function parseId(id: string): number | null {
         return null;
     return n;
 }
-export async function GET(request: NextRequest, props: {
-    params: Promise<{
-        id: string;
-    }>;
-}) {
-    const { id } = await props.params;
-    const reviewId = parseId(id);
-    if (reviewId === null) {
-        return badRequest('reviews/:id', 'invalid id');
-    }
-    const review = await prisma.review.findUnique({
-        where: { id: reviewId },
-        include: { images: true },
-    });
-    if (!review) {
-        return NextResponse.json({ error: 'review not found' }, { status: 404 });
-    }
-    const safeReview = stripPassword(review);
-    return NextResponse.json(safeReview);
-}
 export async function PATCH(request: NextRequest, props: {
     params: Promise<{
         id: string;

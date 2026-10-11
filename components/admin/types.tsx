@@ -1,17 +1,4 @@
 import React from 'react';
-export type Product = {
-    id: number;
-    section: string;
-    title: string;
-    imageUrl: string | null;
-    images: {
-        id: number;
-        url: string;
-        order: number;
-        thumbUrl: string | null;
-    }[];
-    order: number;
-};
 export type Section = 'dashboard' | 'hero-wedding' | 'hero-snap' | 'Photographers' | 'Casual Photoshoot' | 'users' | 'accounts' | 'my-account' | 'audit-log';
 export type Account = {
     id: string;
@@ -23,10 +10,6 @@ export type Account = {
     createdAt: string;
     locked: boolean;
 };
-export const INCLUSIONS = [
-    '1 hour photoshoot session',
-    '20 edited digital photos',
-];
 export function btnStyle(bg: string, color: string, border?: string): React.CSSProperties {
     const isPrimary = bg === '#000';
     return {
@@ -61,10 +44,3 @@ export const inputStyle: React.CSSProperties = {
     color: '#000',
     backgroundColor: '#fff',
 };
-export function isProductArray(data: unknown): data is Product[] {
-    return (Array.isArray(data) &&
-        data.every((item) => typeof item === 'object' &&
-            item !== null &&
-            typeof (item as Record<string, unknown>).id === 'number' &&
-            typeof (item as Record<string, unknown>).title === 'string'));
-}
