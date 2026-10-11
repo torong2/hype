@@ -8,6 +8,7 @@ import { stripPassword } from '@/lib/review-queries';
 import { validateNewReview, validateGuestCredentials } from '@/lib/review-validation';
 export async function POST(request: NextRequest) {
     const ip = getClientIp(request);
+    // 로그인 없이도 작성할 수 있어서 IP당 10분에 5개로 제한
     if (!checkRateLimit(`review:${ip}`, 5, 10 * 60 * 1000)) {
         return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
     }

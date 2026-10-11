@@ -6,6 +6,7 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import CountryCombobox from '@/components/country-combobox';
 import { isStrongGuestPassword, GUEST_PASSWORD_HINT } from '@/lib/guest-password';
+// 입력칸 maxLength를 서버 검증과 같은 값으로 맞춰서 화면에서 먼저 못 넘게 함
 import { REVIEW_NAME_MAX, REVIEW_CONTENT_MAX, GUEST_PASSWORD_MAX } from '@/lib/review-validation';
 type Director = {
   id: number;

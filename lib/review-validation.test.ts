@@ -75,7 +75,7 @@ describe('validateNewReview', () => {
 });
 
 describe('validateReviewFields (update)', () => {
-  it('보낸 필드만 돌려줌 — 안 보낸 필드는 수정 대상이 아님', () => {
+  it('보낸 필드만 돌려줌, 안 보낸 필드는 수정 대상이 아님', () => {
     expect(validateReviewFields({ isFeatured: true, password: 'x' }, 'update')).toEqual({ ok: true, data: {} });
     expect(validateReviewFields({ country: 'US' }, 'update')).toEqual({ ok: true, data: { country: 'US' } });
   });
