@@ -10,7 +10,7 @@ type LogEntry = {
     newValue: string | null;
     createdAt: string;
     admin: {
-        name: string;
+        name: string | null;
         loginId: string;
     };
 };
@@ -106,7 +106,7 @@ export default function AuditLogPanel() {
                       {new Date(log.createdAt).toLocaleString('ko-KR')}
                     </td>
                     <td style={{ padding: '8px 10px' }}>
-                      {log.admin.name} ({log.admin.loginId})
+                      {log.admin.name ? `${log.admin.name} (${log.admin.loginId})` : log.admin.loginId}
                     </td>
                     <td style={{ padding: '8px 10px', whiteSpace: 'nowrap' }}>
                       {log.model} #{log.recordId}
