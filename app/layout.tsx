@@ -8,6 +8,7 @@ import NextSessionProvider from '@/components/session-provider';
 import FloatingContactButton from '@/components/floating-contact-button';
 import { BrandProvider } from '@/components/brand-context';
 const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
+// CDN @import로 굵기별 폰트 파일을 따로 받던 걸 가변 폰트 파일 하나로 직접 서빙하도록 바꿈 (07-24)
 const pretendard = localFont({
     src: '../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2',
     display: 'swap',
@@ -15,6 +16,7 @@ const pretendard = localFont({
     variable: '--font-pretendard',
 });
 export const metadata: Metadata = {
+    // 없으면 og:image 같은 절대 주소가 localhost로 만들어져서 카카오톡, 슬랙 등에서 미리보기 이미지를 못 가져옴
     metadataBase: new URL('https://hypewedding.kr'),
     title: 'HYPE WEDDING',
     description: 'Find your perfect wedding photographer in Korea. HYPE WEDDING connects couples around the world with top studios in Jeju and Seoul.',

@@ -37,7 +37,7 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
     ], [mainImageUrl, mainBlurDataUrl, images]);
     // 브라우저 캐시에 이미 있는 이미지는 <img>의 onLoad가 첫 페인트 전에 거의
     // 즉시 발동해서, opacity transition이 애니메이션할 시간도 없이 블러가 한
-    // 프레임 번쩍였다가 뚝 끊기듯 원본으로 바뀌어 보임 — 그래서 렌더 전에
+    // 프레임 번쩍였다가 뚝 끊기듯 원본으로 바뀌어 보임 그래서 렌더 전에
     // 캐시 여부를 동기적으로 확인해서, 캐시된 이미지는 블러 자체를 건너뜀
     function isCached(url: string): boolean {
         if (typeof window === 'undefined') return false;

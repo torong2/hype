@@ -219,7 +219,7 @@ export default function AboutClient({
     const isMobile = typeof window !== 'undefined' && window.innerWidth <= 767;
 
     // 모바일: 인트로 섹션 전체가 로드 시점에 이미 화면 안에 있어서
-    // 컨테이너 기준 트리거는 즉시 실행돼버림 — 대신 각 요소가 실제로
+    // 컨테이너 기준 트리거는 즉시 실행돼버림 대신 각 요소가 실제로
     // 화면에 들어올 때 개별적으로 트리거되게 함
     if (isMobile) {
       const perTargetTimers = new Map<Element, ReturnType<typeof setTimeout>>();
@@ -378,7 +378,7 @@ export default function AboutClient({
           targets.forEach((target) => {
             const rawDelay = Number(target.dataset.historyReveal ?? 0);
             // THE GOAL 섹션은 모바일(개별 트리거) 기준으로 값을 맞춰놔서
-            // 데스크톱(섹션 전체 한번에 트리거)에서는 너무 빨라 보임 — 데스크톱만 늘려줌
+            // 데스크톱(섹션 전체 한번에 트리거)에서는 너무 빨라 보임 데스크톱만 늘려줌
             const isGoalEl = target.closest('.the-goal') !== null;
             const delay = isGoalEl ? rawDelay * 3 : rawDelay;
             timers.push(

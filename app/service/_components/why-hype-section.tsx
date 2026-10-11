@@ -36,6 +36,7 @@ export default function WhyHypeSection() {
 
       <div className="offer-items-grid">
         {ITEMS.map((item, idx) => {
+          // 2열 그리드라 같은 행 두 개는 같이 나오고 다음 행은 200ms 뒤에 이어서 나옴
           const rowDelay = Math.floor(idx / 2) * 200;
           return (
             <div key={item.title} className="offer-item">

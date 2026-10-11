@@ -9,6 +9,8 @@ export async function POST(request: NextRequest) {
     if (typeof loginId !== 'string' || typeof password !== 'string') {
         return NextResponse.json({ message: 'Invalid request' }, { status: 400 });
     }
+    // IP가 아니라 계정 기준으로 제한 IP를 바꿔가며 한 계정을 노리는 경우도 막힘
+    // 걸린 계정은 마스터가 Account Setting에서 풀 수 있음 (accounts/[id]/unlock)
     if (!checkRateLimit(`admin_login_account:${loginId}`, 10, 15 * 60 * 1000)) {
         return NextResponse.json({ message: 'Too many login attempts. Please try again later.' }, { status: 429 });
     }

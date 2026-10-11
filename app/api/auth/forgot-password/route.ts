@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
     const email = b.email.trim().toLowerCase();
     const user = await prisma.user.findUnique({ where: { email } });
     // 계정 존재 여부를 노출하지 않기 위해 항상 같은 성공 응답을 반환.
-    // 단, 구글 전용 계정(비밀번호 없음)이면 안내 메시지를 다르게 내려줌 — 화면에서 "구글로 로그인하세요" 표시용.
+    // 단, 구글 전용 계정(비밀번호 없음)이면 안내 메시지를 다르게 내려줌 화면에서 "구글로 로그인하세요" 표시용.
     if (!user) {
         return NextResponse.json({ ok: true, googleOnly: false });
     }

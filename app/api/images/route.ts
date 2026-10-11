@@ -4,6 +4,7 @@ import { getAdminId } from '@/lib/admin-auth';
 import { prisma } from '@/lib/prisma';
 import { validateAndCompressImage, ImageProcessingError, HERO_RESIZE_WIDTH, HERO_WEBP_QUALITY, THUMBNAIL_RESIZE_WIDTH, THUMBNAIL_WEBP_QUALITY, } from '@/lib/validate-image';
 const R2_PUBLIC_BASE_URL = process.env.R2_PUBLIC_BASE_URL ?? '';
+// key가 R2 파일명과 SiteConfig 키에 그대로 들어가서 영문/숫자/_/-만 허용 (경로 조작 방지)
 const KEY_RE = /^[a-zA-Z0-9_-]+$/;
 const DB_KEY_PREFIX = 'images_';
 const MAX_IMAGES_PER_KEY = 6;
@@ -82,6 +83,8 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: `Maximum ${MAX_IMAGES_PER_KEY} images allowed per key` }, { status: 400 });
     }
     const filename = `${key}_${crypto.randomUUID()}.webp`;
+    // 화면을 꽉 채우는 히어로는 고화질로, 카드 그리드용(키에 thumb 포함)은 실제로 작은 파일로 따로 저장
+    // next/image가 요청마다 큰 원본을 줄이는 연산을 없애서 서버 부하를 줄이려고 한 것 (08-24)
     const isHero = key.startsWith('hero');
     const isThumbnail = key.includes('thumb');
     let compress: Buffer;
