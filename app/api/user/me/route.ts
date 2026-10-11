@@ -29,6 +29,7 @@ export async function GET() {
         hasPassword: !!user.password,
     });
 }
+// signup과 같은 규칙 (api/auth/signup 주석 참고)
 const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 export async function PATCH(request: NextRequest) {
     const session = await auth();
@@ -96,6 +97,8 @@ export async function PATCH(request: NextRequest) {
         if (password !== confirmPassword) {
             return NextResponse.json({ error: 'Passwords do not match' }, { status: 400 });
         }
+        // 세션만 탈취해서 비밀번호를 바꿔 계정을 뺏지 못하게, 비밀번호가 있는 계정은 현재 비밀번호를 꼭 확인
+        // 구글로만 가입해서 비밀번호가 없는 계정은 여기서 처음 설정하는 거라 확인할 게 없음
         const existing = await prisma.user.findUnique({
             where: { id: session.user.id },
             select: { password: true },
@@ -122,6 +125,7 @@ export async function PATCH(request: NextRequest) {
         ok: true,
     });
 }
+// 회원탈퇴 Account/Session 등은 cascade로 같이 지워지고, 작성한 리뷰와 댓글은 남기고 작성자 연결만 끊김 (onDelete: SetNull)
 export async function DELETE(request: NextRequest) {
     const session = await auth();
     if (!session?.user.id) {

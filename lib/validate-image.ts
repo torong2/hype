@@ -6,6 +6,8 @@ const ALLOWED_IMAGE_MIME = new Set([
     'image/gif',
 ]);
 const MAX_IMAGE_SIZE = 50 * 1024 * 1024;
+// 브라우저가 보내는 Content-Type만 믿으면 이미지가 아닌 파일도 이름만 바꿔서 올릴 수 있어서
+// 파일 앞부분 바이트(시그니처)로 실제 형식을 한 번 더 확인
 function validateMagicBytes(buffer: Buffer, mimeType: string): boolean {
     if (buffer.length < 12)
         return false;
@@ -28,16 +30,19 @@ function validateMagicBytes(buffer: Buffer, mimeType: string): boolean {
     }
     return false;
 }
+// 픽셀 수가 비정상적으로 큰 이미지(압축 폭탄)로 서버 메모리가 터지지 않게 4000만 픽셀에서 막음
 const SHARP_OPTIONS = { limitInputPixels: 40000000 } as const;
-// 확대(zoom) 보기용 원본 — 화질 우선
+// 확대(zoom) 보기용 원본 화질 우선
 export const DEFAULT_RESIZE_WIDTH = 1920;
 export const DEFAULT_WEBP_QUALITY = 78;
-// 갤러리 평소 노출용 — 실제 화면에 900px 폭 정도로 표시되므로 레티나 디스플레이
+// 갤러리 평소 노출용 실제 화면에 900px 폭 정도로 표시되므로 레티나 디스플레이
 // 감안해도 1200px면 충분. originalUrl보다 훨씬 가벼운 파일을 따로 서빙하기 위함
 export const WEB_RESIZE_WIDTH = 1200;
 export const WEB_WEBP_QUALITY = 78;
+// 히어로처럼 화면을 꽉 채우는 대표 사진만 고화질로 따로 저장 (/api/images)
 export const HERO_RESIZE_WIDTH = 3840;
 export const HERO_WEBP_QUALITY = 90;
+// 카드 목록용, 원본을 next/image가 매번 줄이던 연산이 서버 부하의 원인이라 작은 파일을 따로 만듦
 export const THUMBNAIL_RESIZE_WIDTH = 640;
 export const THUMBNAIL_WEBP_QUALITY = 75;
 export class ImageProcessingError extends Error {

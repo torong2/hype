@@ -2,6 +2,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
+// id가 있으면 같은 페이지 안 섹션으로 스크롤, href가 있으면 다른 페이지로 이동
 export type SubTab = {
     label: string;
     id?: string;

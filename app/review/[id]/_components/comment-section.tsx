@@ -57,6 +57,8 @@ export default function CommentSection({ reviewId, initialComments, }: {
     const [editPassword, setEditPassword] = useState<string | null>(null);
     const [editSubmitting, setEditSubmitting] = useState(false);
     const totalCount = useMemo(() => countAll(comments), [comments]);
+    // 일괄 선택은 비밀번호 없이 지울 수 있는 댓글(본인 회원 댓글, master는 전부)만 대상
+    // 비회원 댓글은 하나씩 비밀번호를 받아야 해서 일괄 삭제에서 뺌
     const manageableIds = useMemo(() => {
         const ids: number[] = [];
         function walk(nodes: CommentNode[]) {

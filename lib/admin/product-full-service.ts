@@ -34,6 +34,8 @@ async function deleteDirectorTree(tx: Tx, directorIds: number[]) {
   await tx.director.deleteMany({ where: { id: { in: directorIds } } });
 
   // cascade가 안 닿는 Addon/Inclusion/Partner(+PartnerInstagram) 본체를 마저 정리
+  // 예전 시드 데이터에는 본체 하나를 여러 패키지가 같이 쓰는 행이 있음
+  // 그 경우 여기서 지우면 다른 패키지의 연결도 cascade로 같이 사라짐 (2026-10-11 기준 운영 DB에서는 상품 10 안에서만 공유)
   if (addonIds.length > 0)
     await tx.addon.deleteMany({ where: { id: { in: addonIds } } });
   if (inclusionIds.length > 0)

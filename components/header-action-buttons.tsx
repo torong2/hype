@@ -28,6 +28,7 @@ const iconBtnStyle: React.CSSProperties = {
 export default function HeaderActionButtons({ session, showBell, showSns = true, notifOpen, onNotifToggle, onNotifClose, onSearchClick, onSignClick, }: {
     session: Session | null;
     showBell: boolean;
+    // 모바일 드로어는 하단에 SNS 아이콘이 따로 있어서 거기서는 false로 숨김
     showSns?: boolean;
     notifOpen: boolean;
     onNotifToggle: () => void;

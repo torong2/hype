@@ -82,7 +82,7 @@ export async function GET(request: NextRequest) {
             provider: u.accounts[0]?.provider ?? 'credentials',
         };
     });
-    // 회원 개인정보 열람 기록 — 기록 실패로 어드민 업무가 막히지 않도록 에러만 남기고 응답은 계속
+    // 회원 개인정보 열람 기록 기록 실패로 어드민 업무가 막히지 않도록 에러만 남기고 응답은 계속
     try {
         await prisma.auditLog.create({
             data: {

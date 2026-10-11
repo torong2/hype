@@ -23,6 +23,7 @@ export default function AuditLogPanel() {
     const [q, setQ] = useState('');
     const [from, setFrom] = useState('');
     const [to, setTo] = useState('');
+    // 입력할 때마다 요청하지 않고 검색 버튼이나 엔터를 눌렀을 때만 실제 조회에 반영
     const [appliedQ, setAppliedQ] = useState('');
     const [appliedFrom, setAppliedFrom] = useState('');
     const [appliedTo, setAppliedTo] = useState('');

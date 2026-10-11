@@ -3,6 +3,8 @@ import { prisma } from '@/lib/prisma';
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { encrypt } from '@/lib/encryption';
+// 구글로 처음 로그인한 회원은 isOnboarded=false로 생성돼서 /onboarding으로 보내짐 (auth.config.ts)
+// 여기서 추가 정보를 받고 true로 바꿈, 이메일 가입은 signup에서 바로 true로 만듦
 export async function POST(request: NextRequest) {
     const ip = getClientIp(request);
     if (!checkRateLimit(`onboarding:${ip}`, 10, 10 * 60 * 1000)) {
