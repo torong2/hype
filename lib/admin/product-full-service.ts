@@ -189,6 +189,13 @@ export async function replaceFullProduct(
       })
     ).map((d) => d.directorId);
 
+    // 작가를 지우면 리뷰의 directorId가 SetNull로 비워지므로, 지우기 전에 리뷰가 어떤 작가(이름·지역·카테고리)에
+    // 달려 있었는지 기억해뒀다가 새로 만든 작가 중 같은 작가에 다시 연결함
+    const linkedReviews = await tx.review.findMany({
+      where: { directorId: { in: existingDirectorIds } },
+      select: { id: true, director: { select: { name: true, location: true, category: true } } },
+    });
+
     await deleteDirectorTree(tx, existingDirectorIds);
 
     await tx.product.update({
@@ -200,7 +207,43 @@ export async function replaceFullProduct(
       },
     });
     await createDirectors(tx, productId, data.directors);
+
+    if (linkedReviews.length > 0)
+      await relinkReviews(tx, productId, linkedReviews);
   });
+}
+
+type DirectorKey = { name: string; location: string | null; category: string };
+const directorKey = (d: DirectorKey) => JSON.stringify([d.name, d.location, d.category]);
+
+// 같은 상품 안에서 이름·지역·카테고리가 모두 같은 작가가 정확히 한 명일 때만 다시 연결.
+// 0명(이름 변경·작가 삭제·지역 변경)이거나 2명 이상(구분 불가)이면 연결하지 않고 비워둠
+async function relinkReviews(
+  tx: Tx,
+  productId: number,
+  linkedReviews: { id: number; director: DirectorKey | null }[],
+) {
+  const newDirectors = await tx.director.findMany({
+    where: { products: { some: { productId } } },
+    select: { id: true, name: true, location: true, category: true },
+  });
+  const candidates = new Map<string, number[]>();
+  for (const d of newDirectors) {
+    const key = directorKey(d);
+    candidates.set(key, [...(candidates.get(key) ?? []), d.id]);
+  }
+  const reviewIdsByDirector = new Map<number, number[]>();
+  for (const r of linkedReviews) {
+    if (!r.director)
+      continue;
+    const matches = candidates.get(directorKey(r.director)) ?? [];
+    if (matches.length !== 1)
+      continue;
+    reviewIdsByDirector.set(matches[0], [...(reviewIdsByDirector.get(matches[0]) ?? []), r.id]);
+  }
+  for (const [directorId, reviewIds] of reviewIdsByDirector) {
+    await tx.review.updateMany({ where: { id: { in: reviewIds } }, data: { directorId } });
+  }
 }
 
 export async function deleteFullProduct(productId: number): Promise<void> {
