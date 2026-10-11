@@ -153,7 +153,7 @@ export default async function ReviewPage({
                 />
               </div>
 
-              <ReviewInquirySidebar />
+              <ReviewInquirySidebar brand={activeBrand} />
             </div>
           </FeaturedReviewsProvider>
         </section>
