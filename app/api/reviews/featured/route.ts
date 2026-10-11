@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { maskName } from '@/lib/mask-name';
 
+// app/review/page.tsx와 같은 배지 형식, 바꿀 때 같이 바꿔야 함
 function formatDirectorBadge(
   director: { number: string; location: string | null } | null,
 ) {

@@ -100,6 +100,7 @@ export default function SearchModal({ onClose }: {
             return;
         }
         startTransition(() => setLoading(true));
+        // 검색 API가 IP당 1분에 30번으로 제한돼 있어서, 글자마다 요청하지 않고 입력이 300ms 멈췄을 때만 요청
         const timer = setTimeout(() => {
             fetch('/api/search?q=' + encodeURIComponent(query))
                 .then((res) => (res.ok ? res.json() : []))

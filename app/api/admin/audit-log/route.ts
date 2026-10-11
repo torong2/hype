@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Prisma } from '@/app/generated/prisma/client';
 import { prisma } from '@/lib/prisma';
 import { getAdminId } from '@/lib/admin-auth';
+// 조회 전용, 삭제 API는 일부러 안 만듦 변경 기록을 앱에서는 지울 수 없게
 export async function GET(request: NextRequest) {
     const adminId = await getAdminId(request);
     if (!adminId)
@@ -20,6 +21,7 @@ export async function GET(request: NextRequest) {
         ...((from || to) && {
             createdAt: {
                 ...(from && { gte: new Date(from) }),
+                // to가 날짜만 오면 그날 0시까지만 잡혀서, 그날 끝까지 포함되게 다음날 0시 미만으로 조회
                 ...(to && { lt: new Date(new Date(to).getTime() + 24 * 60 * 60 * 1000) }),
             },
         }),

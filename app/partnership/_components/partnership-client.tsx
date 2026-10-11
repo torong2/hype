@@ -81,6 +81,8 @@ const PARTNER_LOGOS: {
 ];
 const BROCHURE_URL = '#';
 const BUSINESS_INTRO_URL = '#';
+// 섹션이 화면보다 길어서 섹션 단위 threshold로는 진입과 이탈이 제대로 안 잡혀서 [data-reveal] 요소를 하나씩 관찰함
+// booking-process, inquiry, partnership에 같은 훅이 각각 복사돼 있어서 고칠 때 세 곳 다 봐야 함
 function useReplayReveal(ref: React.RefObject<HTMLElement | null>) {
     useEffect(() => {
         const el = ref.current;

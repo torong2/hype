@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Image from 'next/image';
+// 이보다 짧게 끌면 스와이프가 아니라 클릭으로 봄 (px)
 const SWIPE_THRESHOLD = 50;
 export default function HeroCarousel({ images, children, }: {
     images: string[];

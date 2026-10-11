@@ -24,6 +24,8 @@ export default function ProductSection({ id, title, subtitle, products, showAll 
         }, 5000);
         return () => clearInterval(timer);
     }, [totalPages, showAll]);
+    // 마지막에 붙여둔 첫 페이지 복제본까지 넘어가면, 슬라이드가 끝난 뒤(0.6초) 애니메이션 없이
+    // 진짜 0번 페이지로 옮겨서 끊김 없이 도는 것처럼 보이게 함
     useEffect(() => {
         if (index !== totalPages)
             return;
@@ -39,6 +41,7 @@ export default function ProductSection({ id, title, subtitle, products, showAll 
         const frame = requestAnimationFrame(() => setWithTransition(true));
         return () => cancelAnimationFrame(frame);
     }, [withTransition]);
+    // 화면 크기가 바뀌어 한 페이지당 개수가 바뀌면 이전 index가 범위를 벗어나 빈 화면이 될 수 있어서 처음으로 되돌림
     useEffect(() => {
         setWithTransition(false);
         setIndex(0);
@@ -48,6 +51,7 @@ export default function ProductSection({ id, title, subtitle, products, showAll 
     const pages = showAll
         ? []
         : Array.from({ length: totalPages }, (_, i) => products.slice(i * itemsPerView, i * itemsPerView + itemsPerView));
+    // 끊김 없는 순환을 위해 첫 페이지를 맨 뒤에 하나 더 붙임
     const slides = totalPages > 1 ? [...pages, pages[0]] : pages;
     const slideCount = slides.length;
     return (<section id={id} style={{

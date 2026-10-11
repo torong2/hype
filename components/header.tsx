@@ -212,6 +212,7 @@ function HeaderInner({ brand = 'hype-wedding' }: {
     const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const navItemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
     const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+    // 계정 드롭다운과 알림 드롭다운이 동시에 열리지 않게 알림 열림 상태도 헤더에서 같이 관리
     const [notifOpen, setNotifOpen] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
     const openNav = (label: string) => {
@@ -228,6 +229,8 @@ function HeaderInner({ brand = 'hype-wedding' }: {
             startTransition(() => setLoginOpen(true));
         }
     }, [searchParams]);
+    // 모바일 메뉴를 클릭 즉시 닫으면 새 페이지가 뜨기 전에 이전 화면이 잠깐 보여서,
+    // 주소(pathname)가 실제로 바뀐 뒤에 닫음
     useEffect(() => {
         setMenuOpen(false);
         setProfileMenuOpen(false);
