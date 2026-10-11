@@ -26,6 +26,3 @@ export async function resizeImageFile(file: File, maxDimension = 3840, quality =
     const newName = file.name.replace(/\.\w+$/, '') + '.jpg';
     return new File([blob], newName, { type: 'image/jpeg' });
 }
-export async function resizeImageFiles(files: File[], maxDimension = 3840): Promise<File[]> {
-    return Promise.all(files.map((f) => resizeImageFile(f, maxDimension)));
-}

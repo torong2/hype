@@ -7,43 +7,6 @@ import { isStrongGuestPassword } from '@/lib/guest-password';
 import { badRequest } from '@/lib/api-errors';
 import { stripPassword, REVIEW_LOCATIONS } from '@/lib/review-queries';
 const ALLOWED_PRODUCT_TYPES = new Set(['wedding', 'snap']);
-export async function GET(request: NextRequest) {
-    const productType = request.nextUrl.searchParams.get('productType');
-    const location = request.nextUrl.searchParams.get('location');
-    const directorId = request.nextUrl.searchParams.get('directorId');
-    const page = Number(request.nextUrl.searchParams.get('page')) || 1;
-    if (productType && !ALLOWED_PRODUCT_TYPES.has(productType)) {
-        return badRequest('reviews', 'invalid productType');
-    }
-    if (location && !REVIEW_LOCATIONS.has(location)) {
-        return badRequest('reviews', 'invalid location');
-    }
-    if (directorId && !Number.isInteger(Number(directorId))) {
-        return badRequest('reviews', 'invalid directorId');
-    }
-    const pageSize = 12;
-    const where = {
-        ...(productType && { productType }),
-        ...(location && { location }),
-        ...(directorId && { directorId: Number(directorId) }),
-    };
-    try {
-        const reviews = await prisma.review.findMany({
-            where,
-            orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }],
-            skip: (page - 1) * pageSize,
-            take: pageSize,
-            include: { images: true },
-        });
-        const totalCount = await prisma.review.count({ where });
-        const safeReviews = reviews.map(stripPassword);
-        return NextResponse.json({ reviews: safeReviews, totalCount, page, pageSize });
-    }
-    catch (e) {
-        console.error('[GET /api/reviews]', e);
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
-    }
-}
 export async function POST(request: NextRequest) {
     const ip = getClientIp(request);
     if (!checkRateLimit(`review:${ip}`, 5, 10 * 60 * 1000)) {

@@ -54,4 +54,3 @@ export const deleteFileFromR2 = async (urlOrKey: string) => {
     });
     await s3Client.send(command);
 };
-export { s3Client };
