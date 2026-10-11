@@ -6,6 +6,7 @@ type Props = {
         id: string;
     }>;
 };
+// 패키지 가격은 로그인한 회원에게만 보여줌 상품 상세 페이지 HTML에는 가격을 0으로 넘기고 실제 값은 여기서만 내려줌
 export async function GET(request: NextRequest, { params }: Props) {
     const session = await auth();
     if (!session) {

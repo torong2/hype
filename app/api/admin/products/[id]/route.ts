@@ -32,6 +32,7 @@ export async function PATCH(request: NextRequest, { params }: {
         if (before) {
             await logFieldChanges(adminId, 'Product', productId, before, product);
         }
+        // 작가 번호(#3-1 등)의 앞자리가 상품 순서라서 순서가 바뀌면 같이 다시 매김
         if (typeof order === 'number' && Number.isFinite(order)) {
             await renumberDirectors(productId, order);
         }

@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next';
 
 const R2_HOST = 'pub-ba784eb2bec14ac984de128566a0665e.r2.dev';
-// R2 커스텀 도메인 — r2.dev는 Cloudflare가 테스트/개발용으로만 쓰라고 명시한
+// R2 커스텀 도메인 r2.dev는 Cloudflare가 테스트/개발용으로만 쓰라고 명시한
 // 도메인이라 해외에서 불안정했음(필리핀에서 이미지 깨짐 확인). 앞으로 새로
 // 올리는 파일은 이 도메인으로 저장되지만, 기존 파일들은 여전히 R2_HOST를
 // 가리키므로 당분간 둘 다 허용해야 함
@@ -64,7 +64,7 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  // /magazine → /editorial, /offer → /service 경로 개편 — 기존에 색인되거나
+  // /magazine → /editorial, /offer → /service 경로 개편 기존에 색인되거나
   // 북마크된 옛 주소가 404 나지 않도록 새 주소로 영구 리다이렉트
   async redirects() {
     return [

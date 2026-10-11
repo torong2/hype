@@ -10,7 +10,7 @@ import { ADMIN_LOGIN_PATH, ADMIN_PANEL_PATH } from '@/lib/admin-paths';
 const { auth } = NextAuth(authConfig);
 
 // 어드민 대시보드 실제 라우트는 app/gatekeeper-7f3k9/panel에 있음 (app/admin은 존재하지
-// 않으므로 /admin은 Next.js가 네이티브 404를 반환함 — 별도 차단 로직 불필요)
+// 않으므로 /admin은 Next.js가 네이티브 404를 반환함 별도 차단 로직 불필요)
 async function verifyAdminPanel(request: NextRequest) {
   const token = request.cookies.get('admin_token')?.value;
   if (!token) {
@@ -49,7 +49,7 @@ async function verifyAdminApi(request: NextRequest) {
 }
 
 async function verifyOnboarding(request: NextRequest) {
-  // 프로토콜 감지에 의존하지 않고 두 쿠키 이름을 다 확인 — 리버스 프록시가
+  // 프로토콜 감지에 의존하지 않고 두 쿠키 이름을 다 확인 리버스 프록시가
   // protocol을 다르게 넘겨도(또는 나중에 설정이 바뀌어도) 안전하게 동작
   const secureCookieName = '__Secure-authjs.session-token';
   const plainCookieName = 'authjs.session-token';

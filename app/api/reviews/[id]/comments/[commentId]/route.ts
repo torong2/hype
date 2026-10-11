@@ -83,6 +83,7 @@ export async function DELETE(request: NextRequest, props: {
     if (!allowed) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    // 실제로 지우지 않고 내용만 비움 스키마가 parent onDelete: Cascade라서 행을 지우면 달린 답글까지 같이 지워짐
     try {
         await prisma.comment.update({
             where: { id },
