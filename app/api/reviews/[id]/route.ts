@@ -5,8 +5,8 @@ import { canModifyReview } from '@/lib/review-auth';
 import { deleteFileFromR2 } from '@/lib/r2';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { badRequest } from '@/lib/api-errors';
-import { stripPassword, REVIEW_LOCATIONS } from '@/lib/review-queries';
-const ALLOWED_PRODUCT_TYPES = new Set(['wedding', 'snap']);
+import { stripPassword } from '@/lib/review-queries';
+import { validateReviewFields } from '@/lib/review-validation';
 function parseId(id: string): number | null {
     const n = Number(id);
     if (!Number.isInteger(n) || n <= 0)
@@ -42,18 +42,11 @@ export async function PATCH(request: NextRequest, props: {
     if (!allowed) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
-    const { content, country, shootingDate, productType, location, rating, directorId, isFeatured, } = body;
-    if (productType !== undefined && !ALLOWED_PRODUCT_TYPES.has(productType)) {
-        return badRequest('reviews/:id', 'invalid productType');
+    const fields = validateReviewFields(body, 'update');
+    if (!fields.ok) {
+        return badRequest('reviews/:id', fields.error);
     }
-    if (location !== undefined && !REVIEW_LOCATIONS.has(location)) {
-        return badRequest('reviews/:id', 'invalid location');
-    }
-    if (rating !== undefined && rating !== null) {
-        if (typeof rating !== 'number' || rating < 1 || rating > 5) {
-            return badRequest('reviews/:id', 'rating must be between 1 and 5');
-        }
-    }
+    const { isFeatured } = body;
     if (isFeatured !== undefined) {
         const isModerator = session?.user?.role === 'master';
         if (!isModerator || typeof isFeatured !== 'boolean') {
@@ -61,18 +54,15 @@ export async function PATCH(request: NextRequest, props: {
         }
     }
     try {
+        const { directorId } = fields.data;
+        if (directorId != null && (await prisma.director.count({ where: { id: directorId } })) === 0) {
+            return badRequest('reviews/:id', 'director not found');
+        }
+        // validateReviewFields는 요청에 들어온 필드만 담아서 돌려주므로 그대로 펼치면 부분 수정이 됨
         const updated = await prisma.review.update({
             where: { id: reviewId },
             data: {
-                ...(content !== undefined && { content }),
-                ...(country !== undefined && { country }),
-                ...(shootingDate !== undefined && { shootingDate }),
-                ...(productType !== undefined && { productType }),
-                ...(location !== undefined && { location }),
-                ...(rating !== undefined && { rating }),
-                ...(directorId !== undefined && {
-                    directorId: directorId ? Number(directorId) : null,
-                }),
+                ...fields.data,
                 ...(isFeatured !== undefined && { isFeatured }),
             },
         });
