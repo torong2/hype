@@ -47,6 +47,7 @@ export async function PATCH(request: NextRequest, props: {
         return badRequest('reviews/:id', fields.error);
     }
     const { isFeatured } = body;
+    // 우수 리뷰 지정은 master만 가능, 작성자 본인도 못 바꿈
     if (isFeatured !== undefined) {
         const isModerator = session?.user?.role === 'master';
         if (!isModerator || typeof isFeatured !== 'boolean') {
@@ -101,6 +102,7 @@ export async function DELETE(request: NextRequest, props: {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     try {
+        // R2 파일 삭제가 실패해도 리뷰는 지움, 그 경우 파일만 저장소에 남고 화면에는 영향 없음
         await Promise.all(review.images.map((img) => deleteFileFromR2(img.url).catch(() => { })));
         await prisma.review.delete({ where: { id: reviewId } });
         return NextResponse.json({ success: true });
