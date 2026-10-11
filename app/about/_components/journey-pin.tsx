@@ -166,6 +166,8 @@ export default function JourneyPin({
           !entry.isIntersecting && entry.boundingClientRect.top < 106,
         );
       },
+      // "2026"은 자기 위치가 아니라 "2025" 타이틀이 고정 헤더(56px)와 서브탭바(50px) 뒤로 완전히 숨었는지로 판단함
+      // 관찰 영역 위쪽을 106px 줄여서 실제로 안 보이게 되는 순간에 isIntersecting이 false가 되게 함
       { rootMargin: '-106px 0px 0px 0px', threshold: 0 },
     );
     observer.observe(el);

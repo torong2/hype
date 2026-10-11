@@ -136,6 +136,7 @@ export default function SignupPage() {
   }
   function validate(): Errors {
     const e: Errors = {};
+    // 서버(api/auth/signup)와 같은 규칙, 한쪽만 바꾸면 화면에서는 통과하고 서버에서 막힘
     const PASSWORD_RULE =
       /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
     if (!credentials.email) e.email = 'Email is required.';
