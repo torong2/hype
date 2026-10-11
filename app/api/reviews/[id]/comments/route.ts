@@ -110,6 +110,7 @@ export async function POST(request: NextRequest, props: {
                 parentId: parentIdNum,
             },
         });
+        // 답글이면 부모 댓글 작성자에게, 아니면 리뷰 작성자에게 알림 (회원이고 본인이 아닐 때만, 비회원은 받을 곳이 없음)
         const recipientId = parent ? parent.userId : review.userId;
         if (recipientId && recipientId !== finalUserId) {
             await prisma.notification.create({

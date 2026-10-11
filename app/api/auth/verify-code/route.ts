@@ -28,6 +28,7 @@ export async function POST(request: NextRequest) {
     if (!record || record.token !== code || record.expires < new Date()) {
         return NextResponse.json({ verified: false });
     }
+    // 여기서는 인증 완료 표시만 하고, 실제 계정은 signup에서 이 verified 값을 확인한 뒤 만듦
     await prisma.emailVerification.update({
         where: { email },
         data: { verified: true },

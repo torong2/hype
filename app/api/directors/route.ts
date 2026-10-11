@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+// Review.location은 소문자('jeju'), Director.location은 첫 글자 대문자('Jeju')로 저장돼 있어서 여기서 변환
 const LOCATION_MAP: Record<string, string> = {
     jeju: 'Jeju',
     seoul: 'Seoul',

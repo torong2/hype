@@ -11,6 +11,7 @@ export type SearchResult = {
 };
 export async function GET(request: NextRequest) {
     const ip = getClientIp(request);
+    // 08-22 보안 점검 때 추가 contains 검색이라 인덱스를 못 타고 상품, 매거진, 리뷰 세 테이블을 매번 훑음
     if (!checkRateLimit(`search:${ip}`, 30, 60 * 1000)) {
         return NextResponse.json({ message: 'Too many requests' }, { status: 429 });
     }

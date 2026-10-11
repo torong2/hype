@@ -78,7 +78,7 @@ function collectImagePositions(editor: NonNullable<ReturnType<typeof useEditor>>
     return positions;
 }
 // 이미지 하나만 떼서 옮기면, 원래 그 이미지 바로 뒤에 있던 문단(텍스트)이 그 자리에 남아
-// 엉뚱한 다른 이미지 옆에 붙어버림 — 그래서 "이미지 + 바로 뒤 문단"을 한 덩어리로 취급해서
+// 엉뚱한 다른 이미지 옆에 붙어버림 그래서 "이미지 + 바로 뒤 문단"을 한 덩어리로 취급해서
 // 같이 옮겨야 텍스트가 안 뒤섞임.
 function getImageUnitRange(doc: PMNode, pos: number, node: PMNode) {
     const afterImage = pos + node.nodeSize;
@@ -227,7 +227,7 @@ const TiptapEditor = forwardRef<TiptapEditorHandle, {
             // 방금 넣은 이미지 노드(선택 상태)를 대체해버려서 마지막 한 장만 남는 문제가 있었음.
             // 전체 이미지를 HTML 문자열로 만들어 한 번에 insertContent 하는 방식으로 우회.
             // 문서가 비어있는 상태에서 첫 이미지를 넣으면, 커서가 있던 첫 빈 문단이 흡수돼서
-            // 최상단에 타이핑할 빈 자리가 없어짐 — 이 경우엔 앞에 빈 문단을 하나 더 끼워줌.
+            // 최상단에 타이핑할 빈 자리가 없어짐 이 경우엔 앞에 빈 문단을 하나 더 끼워줌.
             const isEmptyDoc = editor.isEmpty;
             const html = urls.map((url) => `<img src="${url}" /><p></p>`).join('');
             editor.chain().focus().insertContent(isEmptyDoc ? `<p></p>${html}` : html).run();
