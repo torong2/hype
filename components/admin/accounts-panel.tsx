@@ -13,11 +13,16 @@ export default function AccountsPanel() {
         isActive: true,
         password: '',
     });
+    const [myLoginId, setMyLoginId] = useState<string | null>(null);
     useEffect(() => {
         fetch('/api/admin/accounts')
             .then((res) => res.json())
             .then((data) => setAccounts(Array.isArray(data) ? data : []))
             .finally(() => setLoading(false));
+        // 본인 계정 줄에는 비활성화/삭제 버튼을 숨기려고 씀 (서버도 본인 변경은 막음)
+        fetch('/api/admin/me')
+            .then((res) => (res.ok ? res.json() : null))
+            .then((data) => setMyLoginId(data?.loginId ?? null));
     }, []);
     async function handleCreate() {
         const res = await fetch('/api/admin/accounts', {
@@ -26,8 +31,7 @@ export default function AccountsPanel() {
             body: JSON.stringify(form),
         });
         if (!res.ok) {
-            const data = await res.json();
-            alert(data.message);
+            await alertError(res);
             return;
         }
         const updated = await fetch('/api/admin/accounts').then((r) => r.json());
@@ -41,16 +45,37 @@ export default function AccountsPanel() {
             password: '',
         });
     }
+    // 서버 에러가 JSON이 아닐 때(500 등) res.json()이 실패해서 화면에 아무 반응이 없던 문제가 있었음
+    async function alertError(res: Response) {
+        const data = await res.json().catch(() => null);
+        alert(data?.message ?? `요청에 실패했습니다 (${res.status})`);
+    }
     async function handleDelete(id: string) {
         if (!confirm('Are you sure you want to delete this account?'))
             return;
         const res = await fetch(`/api/admin/accounts/${id}`, { method: 'DELETE' });
         if (!res.ok) {
-            const data = await res.json();
-            alert(data.message);
+            await alertError(res);
             return;
         }
         setAccounts((prev) => prev.filter((a) => a.id !== id));
+    }
+    async function handleToggleActive(account: Account) {
+        const next = !account.isActive;
+        if (!confirm(next
+            ? `${account.loginId} 계정을 다시 활성화하시겠습니까?`
+            : `${account.loginId} 계정을 비활성화하시겠습니까? 로그인 중이어도 바로 사용할 수 없게 됩니다.`))
+            return;
+        const res = await fetch(`/api/admin/accounts/${account.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ isActive: next }),
+        });
+        if (!res.ok) {
+            await alertError(res);
+            return;
+        }
+        setAccounts((prev) => prev.map((a) => (a.id === account.id ? { ...a, isActive: next } : a)));
     }
     async function handleUnlock(id: string) {
         if (!confirm('잠금을 해제하시겠습니까?'))
@@ -59,8 +84,7 @@ export default function AccountsPanel() {
             method: 'POST',
         });
         if (!res.ok) {
-            const data = await res.json();
-            alert(data.message);
+            await alertError(res);
             return;
         }
         setAccounts((prev) => prev.map((a) => (a.id === id ? { ...a, locked: false } : a)));
@@ -273,10 +297,15 @@ export default function AccountsPanel() {
                 }}>
                       {new Date(a.createdAt).toLocaleDateString('ko-KR')}
                     </td>
-                    <td style={{ padding: '14px 16px' }}>
-                      <button onClick={() => handleDelete(a.id)} style={btnStyle('#fff', '#7f7f7f', '#7f7f7f')}>
-                        Delete
-                      </button>
+                    <td style={{ padding: '14px 16px', whiteSpace: 'nowrap' }}>
+                      {a.loginId !== myLoginId && (<div style={{ display: 'flex', gap: 6 }}>
+                          <button onClick={() => handleToggleActive(a)} style={btnStyle('#fff', '#000', '#000')}>
+                            {a.isActive ? 'Deactivate' : 'Activate'}
+                          </button>
+                          <button onClick={() => handleDelete(a.id)} style={btnStyle('#fff', '#7f7f7f', '#7f7f7f')}>
+                            Delete
+                          </button>
+                        </div>)}
                     </td>
                   </tr>))}
               </tbody>
