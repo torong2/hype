@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/auth';
 import { isMagazineMaster } from '@/lib/magazine-auth';
-import { deleteFileFromR2 } from '@/lib/r2';
+import { deleteFileFromR2, isR2PublicUrl } from '@/lib/r2';
 import { sanitizeMagazineHtml } from '@/lib/magazine-sanitize';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { badRequest } from '@/lib/api-errors';
@@ -54,8 +54,8 @@ export async function PATCH(request: NextRequest, props: {
         data.content = sanitizeMagazineHtml(b.content.trim());
     }
     if (b.imageUrl !== undefined) {
-        if (b.imageUrl !== null && typeof b.imageUrl !== 'string') {
-            return badRequest('magazine/:id', 'imageUrl must be a string or null');
+        if (b.imageUrl !== null && (typeof b.imageUrl !== 'string' || !isR2PublicUrl(b.imageUrl))) {
+            return badRequest('magazine/:id', 'imageUrl must be an uploaded image URL or null');
         }
         data.imageUrl = b.imageUrl;
     }

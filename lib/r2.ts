@@ -20,6 +20,12 @@ if (R2_PUBLIC_URL) {
     }
     R2_PUBLIC_URL = R2_PUBLIC_URL.replace(/\/$/, '');
 }
+// 우리 R2 공개 주소로 시작하는 URL인지
+// 매거진 대표 이미지처럼 클라이언트가 보낸 주소를 저장했다가 나중에 R2에서 그 파일을 지우는 곳은,
+// 아무 주소나 받으면 같은 버킷의 다른 파일을 지우게 만들 수 있어서 이걸로 먼저 확인함
+export function isR2PublicUrl(url: string): boolean {
+    return !!R2_PUBLIC_URL && url.startsWith(`${R2_PUBLIC_URL}/`);
+}
 export const uploadToR2 = async (urlOrKey: string, buffer: Buffer) => {
     if (!urlOrKey)
         return;

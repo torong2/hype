@@ -5,6 +5,7 @@ import { isMagazineMaster } from '@/lib/magazine-auth';
 import { sanitizeMagazineHtml } from '@/lib/magazine-sanitize';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { badRequest } from '@/lib/api-errors';
+import { isR2PublicUrl } from '@/lib/r2';
 export async function POST(request: NextRequest) {
     const session = await auth();
     if (!isMagazineMaster(session)) {
@@ -35,7 +36,7 @@ export async function POST(request: NextRequest) {
             data: {
                 title: b.title.trim(),
                 content: sanitizeMagazineHtml(b.content.trim()),
-                imageUrl: typeof b.imageUrl === 'string' ? b.imageUrl : null,
+                imageUrl: typeof b.imageUrl === 'string' && isR2PublicUrl(b.imageUrl) ? b.imageUrl : null,
                 published: b.published === true,
             },
         });
