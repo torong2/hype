@@ -13,6 +13,7 @@ import { prisma } from '@/lib/prisma';
 import { getName } from 'country-list';
 import { maskName } from '@/lib/mask-name';
 import { REVIEW_LOCATIONS } from '@/lib/review-queries';
+import { firstParam, pageParam, positiveIntParam, type SearchParamValue } from '@/lib/search-params';
 import HomeFooter from '@/app/_components/home-footer';
 export const metadata: Metadata = {
   title: 'Review | HYPE WEDDING',
@@ -24,16 +25,20 @@ export default async function ReviewPage({
   searchParams,
 }: {
   searchParams: Promise<{
-    brand?: string;
-    productType?: string;
-    location?: string;
-    directorId?: string;
-    page?: string;
+    brand?: SearchParamValue;
+    productType?: SearchParamValue;
+    location?: SearchParamValue;
+    directorId?: SearchParamValue;
+    page?: SearchParamValue;
   }>;
 }) {
-  const { brand, productType, location, directorId, page } = await searchParams;
+  const params = await searchParams;
+  const brand = firstParam(params.brand);
+  const productType = firstParam(params.productType);
+  const location = firstParam(params.location);
+  const directorId = positiveIntParam(params.directorId)?.toString();
   const activeBrand = brand === 'hype-snap' ? 'hype-snap' : 'hype-wedding';
-  const currentPage = Number(page) || 1;
+  const currentPage = pageParam(params.page);
   const where = {
     ...(productType &&
       ALLOWED_PRODUCT_TYPES.has(productType) && { productType }),
