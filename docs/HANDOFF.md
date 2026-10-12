@@ -57,25 +57,27 @@ R2_BACKUP_ENDPOINT=...
 
 ## 3. 배포 파이프라인
 
-`.github/workflows/*.yml` — `main`에 push되면 GitHub Actions가 SSH로 서버(`/root/hypepig`)에 접속해서:
+`main`에 push되면 GitHub Actions(`.github/workflows/deploy.yml`)가 SSH로 서버에 들어가서 `git pull` 후 `deploy/deploy.sh`를 실행합니다. 배포 단계는 이 스크립트 하나에만 있습니다.
 
-1. `git pull origin main`
-2. `bash deploy/maintenance-on.sh` → nginx가 503 유지보수 페이지 서빙 시작
-3. `npm install`
-4. `npx prisma db push` (⚠️ `--accept-data-loss` 옵션 없음 — 컬럼 삭제가 필요한 스키마 변경이면 여기서 멈춰버림. `set -e`라서 그 상태로 파이프라인이 죽고 유지보수 모드가 계속 켜져 있게 됨)
-5. (있으면) `.next/standalone/.next/cache/images`를 `/tmp`에 백업
-6. `NODE_OPTIONS="--max-old-space-size=3072" npm run build` (메모리 제한 걸어서 빌드, 서버 사양 때문)
-7. `.next/static`, `public`, `.env`를 `.next/standalone`에 복사
-8. 백업해둔 이미지 캐시를 다시 `.next/standalone/.next/cache/images`로 복원
-9. `pm2 restart hypepig && pm2 save`
-10. `bash deploy/maintenance-off.sh`
+- 앱은 PM2가 `/root/hypepig-live`에서 실행합니다 (`deploy/ecosystem.config.cjs`). 빌드는 `/root/hypepig`에서 하고, 성공하면 결과물을 새 폴더로 모아서 교체하는 방식입니다
+- 순서: `npm install` → 빌드 → `prisma migrate deploy` → 결과물 조립 → 점검 모드 ON → 폴더 교체, `pm2 restart` → 응답 확인 → 점검 모드 OFF
+- 점검 페이지는 교체하고 재시작하는 몇 초 동안만 보입니다
+- 빌드나 마이그레이션이 실패하면 거기서 멈추고 사이트는 이전 버전 그대로 돕니다
+- 새 버전이 30초 안에 응답하지 않으면 `/root/hypepig-prev`(직전 버전)로 자동으로 되돌립니다. 실패한 버전은 `/root/hypepig-live.failed`에 남습니다
+- 손으로 배포할 때도 `cd /root/hypepig && git pull origin main && bash deploy/deploy.sh` 하면 됩니다. 동시에 두 개가 돌면 뒤의 것은 막힙니다
+
+### DB 스키마 변경 (2026-10-12부터 마이그레이션 방식)
+
+- `schema.prisma`를 고친 뒤 로컬에서 `npx prisma migrate dev --name 변경내용` 실행 → 생긴 `prisma/migrations/...` 폴더까지 커밋
+- 배포 때 `prisma migrate deploy`가 아직 적용 안 된 마이그레이션만 실행합니다
+- `db push`는 더 이상 쓰지 않습니다. `db push`로 바꾸면 마이그레이션 기록과 실제 DB가 어긋납니다 (09-14 리뷰 title 변경이 그래서 `20261012000000_review_title_optional`로 뒤늦게 기록됨)
+- 운영 DB의 `_prisma_migrations`에는 2026-06~09월 옛 마이그레이션 기록이 남아 있는데, 레포에서는 09-12 `baseline_sync`로 정리돼 있어서 `migrate status`에 "not found locally"로 나옵니다. 배포에는 영향이 없습니다
+- 칸 삭제처럼 데이터가 사라지는 변경은 마이그레이션 SQL에 그대로 보이니 커밋 전에 확인하고, 운영 적용 전에 해당 데이터를 덤프해 두세요
 
 ### 알아둬야 할 함정들
 
-- **`package-lock.json` drift**: 서버에서 수동으로 `npm install`을 한 번이라도 하면 `package-lock.json`이 로컬 변경으로 남아서, 다음 `git pull`이 조용히 실패합니다 (파이프라인은 12~13초 만에 "성공"으로 끝나버려서 놓치기 쉬움 — 반드시 `gh run view --log-failed`로 실제 로그 확인). 서버에서 수동 작업을 했다면 다음 배포 전에 `git checkout -- package-lock.json`부터 하세요.
-- **스키마 변경이 컬럼 삭제를 포함하면** 자동 배포가 막힙니다. 이 경우 수동으로 SSH 들어가서 `npx prisma db push --accept-data-loss`를 실행해야 하는데, **그 전에 반드시 해당 컬럼 데이터를 덤프해두고** 진행하세요 (한 번 데이터 날릴 뻔한 적 있음).
-- **Prisma Client 재생성**: `db push` 이후 `npx prisma generate`를 안 하면 새로 추가한 모델/필드를 쓰는 코드가 `Cannot read properties of undefined` 에러를 냅니다. 로컬 dev 서버도 스키마 변경 후엔 완전히 재시작(`pkill -f "next dev"; rm -rf .next; npm run dev`)해야 캐시된 옛날 Prisma Client를 안 씁니다.
-- **Prisma는 `migrate`가 아니라 `db push`만 씁니다.** 2026-09-12에 옛 migrations 파일들을 정리하고 현재 스키마 전체를 담은 `20260912021130_baseline_sync` 베이스라인 마이그레이션 1개로 이력을 다시 시작했습니다 (로컬/프로덕션 둘 다 `prisma migrate resolve --applied`로 맞춰둠). 배포 파이프라인은 여전히 `db push`만 쓰니, 앞으로도 `prisma migrate dev`/`migrate deploy`는 쓰지 말고 스키마 변경 후 `db push`만 하면 됩니다 (이력 파일은 실제로 안 늘어남 — 필요하면 나중에 또 베이스라인 잡으면 됨).
+- **`package-lock.json` drift**: 서버에서 수동으로 `npm install`을 하면 `package-lock.json`이 바뀐 채 남습니다. 워크플로가 `git pull` 전에 `git checkout -- package-lock.json`을 하긴 하지만, 서버에서 손으로 작업했다면 확인하세요
+- **Prisma Client 재생성**: 로컬 dev 서버도 스키마 변경 후엔 완전히 재시작(`pkill -f "next dev"; rm -rf .next; npm run dev`)해야 캐시된 옛날 Prisma Client를 안 씁니다
 
 ## 4. 어드민에서 흔히 발생하는 문제
 
