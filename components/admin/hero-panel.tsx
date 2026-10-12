@@ -33,7 +33,7 @@ export default function HeroPanel({ brand }: {
     async function handleFiles(files: FileList) {
         const remaining = MAX_HERO - images.length;
         if (remaining <= 0) {
-            setError('Maximum 10 images reached.');
+            setError(`Maximum ${MAX_HERO} images reached.`);
             return;
         }
         const toUpload = Array.from(files).slice(0, remaining);

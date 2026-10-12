@@ -580,7 +580,7 @@ export default function ProductFullPanel({
     const b = sectionList[targetIndex];
     setReordering(true);
     try {
-      await Promise.all([
+      const results = await Promise.all([
         fetch(`/api/admin/products/${a.id}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
@@ -592,6 +592,10 @@ export default function ProductFullPanel({
           body: JSON.stringify({ order: a.order }),
         }),
       ]);
+      // 예전엔 응답을 안 봐서 실패해도 화면에 아무 표시가 없었음, 목록은 실제 저장된 순서로 다시 불러옴
+      if (results.some((r) => !r.ok)) {
+        setError('순서 변경에 실패했습니다. 목록을 새로 불러왔으니 확인 후 다시 시도해주세요.');
+      }
       await refreshProductList();
     } finally {
       setReordering(false);
@@ -2032,9 +2036,11 @@ function ProductPreviewOverlay({
           <div className="hide-scroll p-5 mb-6 lg:mb-0 lg:pl-16 lg:pt-0 lg:pb-8">
             <ImageGallery
               mainImageUrl={null}
+              // 실제 상세 페이지처럼 평소엔 웹용(webUrl), 확대할 때만 원본을 씀
               images={galleryImages.map((img, order) => ({
                 id: img.id,
-                url: img.originalUrl,
+                url: img.webUrl,
+                zoomUrl: img.originalUrl,
                 thumbUrl: img.thumbUrl,
                 blurDataUrl: img.blurDataUrl,
                 order,

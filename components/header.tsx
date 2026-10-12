@@ -230,12 +230,13 @@ function HeaderInner({ brand = 'hype-wedding' }: {
         }
     }, [searchParams]);
     // 모바일 메뉴를 클릭 즉시 닫으면 새 페이지가 뜨기 전에 이전 화면이 잠깐 보여서,
-    // 주소(pathname)가 실제로 바뀐 뒤에 닫음
+    // 주소가 실제로 바뀐 뒤에 닫음 (쿼리만 바뀌는 이동도 포함, 예전엔 pathname만 봐서 ?section 이동 때 안 닫혔음)
+    const queryKey = searchParams.toString();
     useEffect(() => {
         setMenuOpen(false);
         setProfileMenuOpen(false);
         setNotifOpen(false);
-    }, [pathname]);
+    }, [pathname, queryKey]);
     function handleSignout() {
         signOut();
         setToast(true);

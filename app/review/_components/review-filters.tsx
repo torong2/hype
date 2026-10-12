@@ -35,10 +35,12 @@ export default function ReviewFilters({
   productType,
   location,
   directorId,
+  brand,
 }: {
   productType?: string;
   location?: string;
   directorId?: string;
+  brand?: 'hype-wedding' | 'hype-snap';
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -144,7 +146,8 @@ export default function ReviewFilters({
         </select>
       </div>
       <Link
-        href="/review/write"
+        // Snap 리뷰에서 들어가면 작성 화면도 Snap 브랜드로 보이게 brand를 넘김
+        href={brand === 'hype-snap' ? '/review/write?brand=hype-snap' : '/review/write'}
         className="write-review-btn"
         style={{
           ...primaryButtonStyle,
