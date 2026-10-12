@@ -647,7 +647,12 @@ export default function WeddingDetail({
                   or
                 </span>
                 <CtaButton
-                  onClick={() => router.push('?auth=1')}
+                  onClick={() => {
+                    // 지금 주소의 쿼리에 auth=1만 덧붙임 (헤더가 보고 로그인 창을 엶)
+                    const params = new URLSearchParams(window.location.search);
+                    params.set('auth', '1');
+                    router.push(`?${params.toString()}`, { scroll: false });
+                  }}
                   variant="filled"
                   size="sm"
                   className="row-start-2 col-start-1 justify-self-center w-[148px] max-[408px]:w-[130px] mt-3 mx-1"
