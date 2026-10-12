@@ -1,3 +1,4 @@
+import { randomInt } from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { sendEmail } from '@/lib/resend';
 import { generateToken } from '@/lib/tokens';
@@ -10,7 +11,8 @@ const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function generateCode(): string {
     let code = '';
     for (let i = 0; i < 6; i++) {
-        code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+        // Math.random()은 예측 가능한 난수라 인증 코드에는 crypto 난수를 씀
+        code += CODE_CHARS[randomInt(CODE_CHARS.length)];
     }
     return code;
 }
