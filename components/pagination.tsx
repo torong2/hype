@@ -20,7 +20,7 @@ export default function Pagination({ currentPage, totalPages, buildHref, }: {
     });
     return (<div style={{ display: 'flex', justifyContent: 'center', gap: 8 }}>
       {groupStart > 1 && (<a href={buildHref(groupStart - 1)} style={linkStyle(false)}>
-          이전
+          Prev
         </a>)}
       {pages.map((p) => (<a key={p} href={buildHref(p)} style={linkStyle(p === currentPage)}>
           {p}
@@ -28,7 +28,7 @@ export default function Pagination({ currentPage, totalPages, buildHref, }: {
       {groupEnd < totalPages && (<>
           <span style={{ padding: '6px 4px', color: '#bbb' }}>...</span>
           <a href={buildHref(groupEnd + 1)} style={linkStyle(false)}>
-            다음
+            Next
           </a>
         </>)}
     </div>);
