@@ -1,10 +1,12 @@
 'use client';
 import { useState, useMemo, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 import BulkActions from '@/components/admin/bulk-actions';
 import { isStrongGuestPassword, GUEST_PASSWORD_HINT } from '@/lib/guest-password';
 import { promptGuestPassword } from '@/lib/guest-password-prompt';
 import { REVIEW_NAME_MAX, GUEST_PASSWORD_MAX } from '@/lib/review-validation';
+import { ONBOARDING_REQUIRED } from '@/lib/onboarding';
 type CommentNode = {
     id: number;
     content: string;
@@ -34,6 +36,7 @@ export default function CommentSection({ reviewId, initialComments, }: {
     initialComments: CommentNode[];
 }) {
     const { data: session } = useSession();
+    const router = useRouter();
     const isModerator = session?.user?.role === 'master';
     const [comments, setComments] = useState<CommentNode[]>(initialComments);
     const [content, setContent] = useState('');
@@ -131,7 +134,9 @@ export default function CommentSection({ reviewId, initialComments, }: {
                 body: JSON.stringify(body),
             });
             if (!res.ok) {
-                alert((await res.json()).error ?? 'Failed to post.');
+                const data = await res.json().catch(() => null);
+                alert(data?.error ?? 'Failed to post.');
+                if (data?.code === ONBOARDING_REQUIRED) router.push('/onboarding');
                 return;
             }
             if (parentId) {

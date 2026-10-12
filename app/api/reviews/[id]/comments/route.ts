@@ -5,6 +5,7 @@ import bcrypt from 'bcryptjs';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { buildCommentTree } from '@/lib/comment-tree';
 import { validateGuestCredentials } from '@/lib/review-validation';
+import { ONBOARDING_REQUIRED, ONBOARDING_REQUIRED_MESSAGE } from '@/lib/onboarding';
 import { badRequest } from '@/lib/api-errors';
 function parseId(id: string): number | null {
     const n = Number(id);
@@ -86,6 +87,11 @@ export async function POST(request: NextRequest, props: {
     let finalAuthorName: string;
     let hashedPassword: string | null = null;
     if (session?.user?.id) {
+        // 로그인 정보의 값은 오래됐을 수 있어서 DB 기준으로 확인
+        const me = await prisma.user.findUnique({ where: { id: session.user.id }, select: { isOnboarded: true } });
+        if (!me?.isOnboarded) {
+            return NextResponse.json({ error: ONBOARDING_REQUIRED_MESSAGE, code: ONBOARDING_REQUIRED }, { status: 403 });
+        }
         finalUserId = session.user.id;
         finalAuthorName = session.user.name ?? '';
     }
