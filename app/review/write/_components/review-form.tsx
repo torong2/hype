@@ -8,6 +8,7 @@ import CountryCombobox from '@/components/country-combobox';
 import { isStrongGuestPassword, GUEST_PASSWORD_HINT } from '@/lib/guest-password';
 // 입력칸 maxLength를 서버 검증과 같은 값으로 맞춰서 화면에서 먼저 못 넘게 함
 import { REVIEW_NAME_MAX, REVIEW_CONTENT_MAX, GUEST_PASSWORD_MAX } from '@/lib/review-validation';
+import { ONBOARDING_REQUIRED } from '@/lib/onboarding';
 type Director = {
   id: number;
   number: string;
@@ -62,6 +63,13 @@ const DateInput = forwardRef<
   React.InputHTMLAttributes<HTMLInputElement>
 >((props, ref) => <input {...props} ref={ref} style={props.style ?? inputStyle} />);
 DateInput.displayName = 'DateInput';
+// 'YYYY-MM-DD'를 new Date()에 그대로 넣으면 UTC 자정으로 읽혀서, UTC보다 늦은 시간대(미국 등)에서는
+// 전날로 보이고 저장할 때 getDate()로 다시 꺼내면서 수정할 때마다 하루씩 당겨졌음
+// 그래서 날짜만 있는 값은 현지 날짜 그대로 만들고, formatDate도 현지 기준으로 꺼냄
+function parseDateOnly(value: string): Date {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(value);
+}
 function formatDate(d: Date): string {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -98,7 +106,7 @@ export default function ReviewForm({
   const [content, setContent] = useState(editReview?.content ?? '');
   const [country, setCountry] = useState(editReview?.country ?? '');
   const [shootingDate, setShootingDate] = useState<Date | null>(
-    editReview?.shootingDate ? new Date(editReview.shootingDate) : null,
+    editReview?.shootingDate ? parseDateOnly(editReview.shootingDate) : null,
   );
   const [productType, setProductType] = useState(editReview?.productType ?? '');
   const [location, setLocation] = useState(editReview?.location ?? '');
@@ -203,7 +211,9 @@ export default function ReviewForm({
             }),
           });
       if (!res.ok) {
-        alert((await res.json()).error ?? 'Failed to submit.');
+        const data = await res.json().catch(() => null);
+        alert(data?.error ?? 'Failed to submit.');
+        if (data?.code === ONBOARDING_REQUIRED) router.push('/onboarding');
         return;
       }
       if (isEditing) {

@@ -467,11 +467,12 @@ function mapApiProductToForm(api: any): {
             inclusions,
             inclusionNotes,
             duration: dVal ?? '',
-            durationUnit: dRest.join(' ') || 'hours',
+            // "Flexible"처럼 단위 없는 값에 기본 단위를 채우면 저장할 때 "Flexible hours"로 바뀌어서, 기본 단위는 값이 비었을 때만
+            durationUnit: dRest.join(' ') || (dVal ? '' : 'hours'),
             durationDetailOn: !!pkg.shootingTimeDetail,
             durationDetail: pkg.shootingTimeDetail ?? '',
             locations: lVal ?? '',
-            locationsUnit: lRest.join(' ') || 'sites',
+            locationsUnit: lRest.join(' ') || (lVal ? '' : 'sites'),
             locationsDetailOn: !!pkg.locationsDetail,
             locationsDetail: pkg.locationsDetail ?? '',
             originalPhotos: pkg.originalPhotos ?? '',
@@ -523,6 +524,10 @@ export default function ProductFullPanel({
   const [listLoading, setListLoading] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  // 작가/패키지 ✕는 바로 지우지 않고 확인창을 거침 (입력해 둔 패키지, 사진이 한 번에 사라져서)
+  const [pendingRemove, setPendingRemove] = useState<
+    { kind: 'director'; dirIndex: number; label: string } | { kind: 'package'; dirIndex: number; pkgIndex: number; label: string } | null
+  >(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [productDropdownOpen, setProductDropdownOpen] = useState(false);
   const productDropdownRef = useRef<HTMLDivElement>(null);
@@ -699,10 +704,23 @@ export default function ProductFullPanel({
     setActivePackage((prev) => ({ ...prev, [directors.length]: 0 }));
   }
   function removeDirector(index: number) {
+    // 작가가 0명이 되면 화면이 지금 작가를 못 찾아 깨지고 서버도 저장을 거부해서 마지막 한 명은 남김
+    if (directors.length <= 1) return;
     setDirectors((prev) => prev.filter((_, i) => i !== index));
     setActiveDirector((prev) =>
       Math.max(0, prev === index ? 0 : prev > index ? prev - 1 : prev),
     );
+    // 작가별로 보고 있던 패키지 번호도 작가 순서에 맞춰 당김 (안 당기면 다른 작가의 패키지를 가리켜서
+    // 패키지 추가 때 엉뚱한 패키지가 복사됐음)
+    setActivePackage((prev) => {
+      const next: Record<number, number> = {};
+      for (const [k, v] of Object.entries(prev)) {
+        const i = Number(k);
+        if (i < index) next[i] = v;
+        else if (i > index) next[i - 1] = v;
+      }
+      return next;
+    });
   }
   function addPackage(dirIndex: number) {
     setDirectors((prev) =>
@@ -720,8 +738,9 @@ export default function ProductFullPanel({
           // 패키지마다 따로 사진을 올리면 패키지별로 갤러리가 갈라지는 문제가 생겨서
           // (기획상 사진은 패키지 상관없이 작가 단위로 통일하기로 함), 새 패키지
           // 추가 시 현재 보고 있는 패키지의 사진을 그대로 복사해서 시작함
+          // 아직 업로드 중인 사진은 복사하지 않음 (복사본은 새 id라 업로드가 끝나도 채워지지 않고 계속 "업로드 중"으로 남음)
           images: sourcePkg
-            ? sourcePkg.images.map((img) => ({ ...img, _id: nextId() }))
+            ? sourcePkg.images.filter((img) => !img.uploading).map((img) => ({ ...img, _id: nextId() }))
             : emptyPackage(letter).images,
         };
         return { ...d, packages: [...d.packages, newPkg] };
@@ -733,6 +752,8 @@ export default function ProductFullPanel({
     }));
   }
   function removePackage(dirIndex: number, pkgIndex: number) {
+    // 패키지가 0개가 되면 화면이 깨지고 서버도 저장을 거부해서 마지막 하나는 남김
+    if (directors[dirIndex].packages.length <= 1) return;
     setDirectors((prev) =>
       prev.map((d, i) =>
         i === dirIndex
@@ -816,44 +837,30 @@ export default function ProductFullPanel({
           };
         }),
       );
+      // 업로드가 끝났을 때는 시작할 때의 작가/패키지 위치가 아니라 슬롯 id로 찾음
+      // 업로드 중에 패키지를 옮기거나 지우면 위치가 바뀌어서, 예전엔 자리를 못 찾고 "업로드 중"에서 멈췄음
       try {
         const result = await uploadImage(file);
         setDirectors((prev) =>
-          prev.map((d, i) => {
-            if (i !== dirIndex) return d;
-            return {
-              ...d,
-              packages: d.packages.map((p, j) =>
-                j === pkgIndex
-                  ? {
-                      ...p,
-                      images: p.images.map((img) =>
-                        img._id === slotId
-                          ? { ...img, ...result, uploading: false }
-                          : img,
-                      ),
-                    }
-                  : p,
+          prev.map((d) => ({
+            ...d,
+            packages: d.packages.map((p) => ({
+              ...p,
+              images: p.images.map((img) =>
+                img._id === slotId ? { ...img, ...result, uploading: false } : img,
               ),
-            };
-          }),
+            })),
+          })),
         );
       } catch (e) {
         setDirectors((prev) =>
-          prev.map((d, i) => {
-            if (i !== dirIndex) return d;
-            return {
-              ...d,
-              packages: d.packages.map((p, j) =>
-                j === pkgIndex
-                  ? {
-                      ...p,
-                      images: p.images.filter((img) => img._id !== slotId),
-                    }
-                  : p,
-              ),
-            };
-          }),
+          prev.map((d) => ({
+            ...d,
+            packages: d.packages.map((p) => ({
+              ...p,
+              images: p.images.filter((img) => img._id !== slotId),
+            })),
+          })),
         );
         setUploadError(
           e instanceof Error ? e.message : '업로드에 실패했습니다.',
@@ -888,11 +895,11 @@ export default function ProductFullPanel({
           priceNoSNS: p.isSinglePrice
             ? Number(p.priceSingle) || 0
             : Number(p.priceNoSNS) || 0,
-          shootingTime: [p.duration, p.durationUnit].filter(Boolean).join(' '),
+          shootingTime: joinValueUnit(p.duration, p.durationUnit),
           shootingTimeDetail: p.durationDetailOn
             ? p.durationDetail.trim() || null
             : null,
-          locations: [p.locations, p.locationsUnit].filter(Boolean).join(' '),
+          locations: joinValueUnit(p.locations, p.locationsUnit),
           locationsDetail: p.locationsDetailOn
             ? p.locationsDetail.trim() || null
             : null,
@@ -959,6 +966,28 @@ export default function ProductFullPanel({
         setError('작가명은 필수입니다.');
         return;
       }
+      for (const p of d.packages) {
+        const pkgName = p.name.trim() || '이름 없는 패키지';
+        // DB 칸이 정수라 "30+" 같은 값은 0으로 저장돼 버려서 저장 전에 막음
+        if (p.retouched.trim() && !/^\d+$/.test(p.retouched.trim())) {
+          setError(`"${pkgName}"의 보정 사진 수는 숫자만 입력할 수 있습니다.`);
+          return;
+        }
+        // 가격이 비거나 숫자가 아니면 0으로 저장되고, 상세 페이지는 0원 가격을 숨김
+        // 2026-10-06 단일가격 체크를 풀면서 가격 칸이 비워진 채 저장돼 Muhwagwa Package A 가격이 6일간 안 보였음
+        const priceFields = p.isSinglePrice ? [p.priceSingle] : [p.priceSNS, p.priceNoSNS];
+        if (priceFields.some((v) => !/^\d+$/.test(v.trim()) || Number(v) <= 0)) {
+          setError(`"${pkgName}"의 가격이 비어 있거나 숫자가 아닙니다. 가격을 입력해주세요.`);
+          return;
+        }
+      }
+    }
+    // 업로드 중인 사진은 주소가 비어 있어서 그대로 저장하면 빠진 채 저장됨
+    const stillUploading =
+      thumbnail?.uploading || directors.some((d) => d.packages.some((p) => p.images.some((img) => img.uploading)));
+    if (stillUploading) {
+      setError('사진 업로드가 끝난 뒤 저장해주세요.');
+      return;
     }
     setSaving(true);
     const wasEdit = productId !== null;
@@ -1364,6 +1393,53 @@ export default function ProductFullPanel({
           </div>
         </div>
       )}
+      {pendingRemove && (
+        <div
+          onClick={() => setPendingRemove(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0,0,0,0.4)',
+            zIndex: 300,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: '#fff',
+              borderRadius: 4,
+              padding: '32px 28px',
+              width: 360,
+              textAlign: 'center',
+            }}
+          >
+            <p style={{ fontSize: 15, fontWeight: 700, marginBottom: 8 }}>
+              &quot;{pendingRemove.label}&quot; {pendingRemove.kind === 'director' ? '작가' : '패키지'}를 삭제하시겠습니까?
+            </p>
+            <p style={{ fontSize: 12, color: '#999', marginBottom: 20 }}>
+              {pendingRemove.kind === 'director' ? '이 작가의 패키지와 사진이 폼에서 함께 지워집니다.' : '이 패키지의 내용과 사진이 폼에서 지워집니다.'} 저장하기 전까지는 실제 상품에 반영되지 않습니다.
+            </p>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button onClick={() => setPendingRemove(null)} style={{ ...btnStyle('#f0f0f0', '#333'), flex: 1 }}>
+                취소
+              </button>
+              <button
+                onClick={() => {
+                  if (pendingRemove.kind === 'director') removeDirector(pendingRemove.dirIndex);
+                  else removePackage(pendingRemove.dirIndex, pendingRemove.pkgIndex);
+                  setPendingRemove(null);
+                }}
+                style={{ ...btnStyle('#fff', '#c0392b', '#f3d3ce'), flex: 1 }}
+              >
+                삭제
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {showDeleteConfirm && (
         <div
           onClick={() => !deleting && setShowDeleteConfirm(false)}
@@ -1599,15 +1675,17 @@ export default function ProductFullPanel({
               }}
             >
               {d.name.trim() || `작가 ${i + 1}`}
-              <span
-                onClick={(e) => {
-                  e.stopPropagation();
-                  removeDirector(i);
-                }}
-                style={{ marginLeft: 8, color: '#ccc' }}
-              >
-                ✕
-              </span>
+              {directors.length > 1 && (
+                <span
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setPendingRemove({ kind: 'director', dirIndex: i, label: d.name.trim() || `작가 ${i + 1}` });
+                  }}
+                  style={{ marginLeft: 8, color: '#ccc' }}
+                >
+                  ✕
+                </span>
+              )}
             </button>
           ))}
           <button
@@ -1715,15 +1793,17 @@ export default function ProductFullPanel({
                     ▶
                   </span>
                 )}
-                <span
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    removePackage(curDirIndex, i);
-                  }}
-                  style={{ marginLeft: 8, color: '#ccc' }}
-                >
-                  ✕
-                </span>
+                {curDir.packages.length > 1 && (
+                  <span
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPendingRemove({ kind: 'package', dirIndex: curDirIndex, pkgIndex: i, label: p.name.trim() || `패키지 ${i + 1}` });
+                    }}
+                    style={{ marginLeft: 8, color: '#ccc' }}
+                  >
+                    ✕
+                  </span>
+                )}
               </button>
             ))}
             <button
@@ -1816,9 +1896,9 @@ function buildPreviewWeddingData(
         hasPriceSNS: priceSNS > 0,
         hasPriceNoSNS: priceNoSNS > 0,
         isSinglePrice: p.isSinglePrice,
-        shootingTime: [p.duration, p.durationUnit].filter(Boolean).join(' '),
+        shootingTime: joinValueUnit(p.duration, p.durationUnit),
         shootingTimeDetail: p.durationDetailOn ? p.durationDetail : null,
-        locations: [p.locations, p.locationsUnit].filter(Boolean).join(' '),
+        locations: joinValueUnit(p.locations, p.locationsUnit),
         locationsDetail: p.locationsDetailOn ? p.locationsDetail : null,
         originalPhotos: p.originalPhotos,
         originalPhotosDetail: p.originalPhotosDetailOn
@@ -2432,6 +2512,7 @@ function PackageEditor({
             unit={pkg.originalPhotosUnit}
             onValue={(v) => onChange({ originalPhotos: v })}
             onUnit={(v) => onChange({ originalPhotosUnit: v })}
+            unitReadOnly
             detailOn={pkg.originalPhotosDetailOn}
             detail={pkg.originalPhotosDetail}
             onDetailToggle={(v) => onChange({ originalPhotosDetailOn: v })}
@@ -2443,6 +2524,7 @@ function PackageEditor({
             unit={pkg.retouchedUnit}
             onValue={(v) => onChange({ retouched: v })}
             onUnit={(v) => onChange({ retouchedUnit: v })}
+            unitReadOnly
             detailOn={pkg.retouchedDetailOn}
             detail={pkg.retouchedDetail}
             onDetailToggle={(v) => onChange({ retouchedDetailOn: v })}
@@ -2670,6 +2752,11 @@ const addBtnStyle: React.CSSProperties = {
   cursor: 'pointer',
 };
 
+// 값이 비어 있으면 단위도 붙이지 않음 (예전엔 빈칸이 "hours"로 저장됐음)
+function joinValueUnit(value: string, unit: string): string {
+  const v = value.trim();
+  return v ? [v, unit.trim()].filter(Boolean).join(' ') : '';
+}
 function ShootStat({
   label,
   value,
@@ -2680,10 +2767,13 @@ function ShootStat({
   detail,
   onDetailToggle,
   onDetail,
+  unitReadOnly,
 }: {
   label: string;
   value: string;
   unit: string;
+  // 사진 수 단위는 DB에 저장되지 않고 상세 페이지도 "photos"로 고정이라 고칠 수 없게 함
+  unitReadOnly?: boolean;
   onValue: (v: string) => void;
   onUnit: (v: string) => void;
   detailOn?: boolean;
@@ -2731,8 +2821,9 @@ function ShootStat({
           onChange={(e) => onValue(e.target.value)}
         />
         <input
-          style={{ ...inputStyle, padding: '6px 8px', fontSize: 12 }}
+          style={{ ...inputStyle, padding: '6px 8px', fontSize: 12, ...(unitReadOnly && { background: '#f0f0f0', color: '#888' }) }}
           value={unit}
+          readOnly={unitReadOnly}
           onChange={(e) => onUnit(e.target.value)}
         />
       </div>
