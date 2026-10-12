@@ -2,10 +2,10 @@ import { prisma } from '@/lib/prisma';
 import { NextResponse, NextRequest } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { SignJWT } from 'jose';
-import { checkRateLimit } from '@/lib/rate-limit';
+import { checkRateLimit, resetRateLimit } from '@/lib/rate-limit';
 export async function POST(request: NextRequest) {
-    const body = await request.json();
-    const { loginId, password } = body;
+    const body = await request.json().catch(() => null);
+    const { loginId, password } = (body ?? {}) as Record<string, unknown>;
     if (typeof loginId !== 'string' || typeof password !== 'string') {
         return NextResponse.json({ message: 'Invalid request' }, { status: 400 });
     }
@@ -17,17 +17,16 @@ export async function POST(request: NextRequest) {
     const login = await prisma.admin.findUnique({
         where: { loginId },
     });
-    if (!login) {
-        return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-    }
-    const isValid = await bcrypt.compare(password, login.password);
-    if (!isValid) {
-        return NextResponse.json({ message: 'invaild password' }, { status: 401 });
+    // 계정이 없을 때와 비밀번호가 틀릴 때 같은 응답을 줘서 로그인 ID가 있는지 알 수 없게 함
+    if (!login || !(await bcrypt.compare(password, login.password))) {
+        return NextResponse.json({ message: 'Invalid ID or password' }, { status: 401 });
     }
     // 비밀번호 확인 뒤에 검사해야, 비밀번호를 모르는 사람에게 계정 비활성 여부가 드러나지 않음
     if (!login.isActive) {
         return NextResponse.json({ message: 'Account is deactivated' }, { status: 403 });
     }
+    // 성공한 로그인까지 시도 횟수에 쌓이면 정상 사용 중에도 15분에 10번 로그인하면 막혀서 초기화
+    resetRateLimit(`admin_login_account:${loginId}`);
     const secret = new TextEncoder().encode(process.env.ADMIN_JWT_SECRET!);
     const token = await new SignJWT({
         id: login.id,

@@ -31,16 +31,23 @@ export async function POST(request: NextRequest) {
         return badRequest('auth/reset-password', 'This reset link is invalid or has expired');
     }
     const hashedPassword = await bcrypt.hash(b.password, 12);
-    // 비밀번호 변경과 토큰 사용 처리를 한 트랜잭션으로 같은 링크로 두 번 재설정되지 않게
-    await prisma.$transaction([
-        prisma.user.update({
+    // 위의 used 확인과 실제 사용 처리 사이에 같은 링크로 요청이 동시에 오면 둘 다 통과할 수 있어서,
+    // used가 false일 때만 true로 바꾸고 바뀐 줄이 있을 때만 비밀번호를 바꿈
+    const applied = await prisma.$transaction(async (tx) => {
+        const marked = await tx.passwordResetToken.updateMany({
+            where: { id: record.id, used: false },
+            data: { used: true },
+        });
+        if (marked.count !== 1)
+            return false;
+        await tx.user.update({
             where: { id: record.userId },
             data: { password: hashedPassword },
-        }),
-        prisma.passwordResetToken.update({
-            where: { id: record.id },
-            data: { used: true },
-        }),
-    ]);
+        });
+        return true;
+    });
+    if (!applied) {
+        return badRequest('auth/reset-password', 'This reset link is invalid or has expired');
+    }
     return NextResponse.json({ ok: true });
 }
