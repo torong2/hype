@@ -73,6 +73,10 @@ export interface FullProductInput {
     directors: FullDirectorInput[];
 }
 
+function isNonNegativeInt(value: unknown): boolean {
+    return typeof value === 'number' && Number.isInteger(value) && value >= 0;
+}
+
 export function validateFullProductInput(body: unknown): { error: string } | { data: FullProductInput } {
     if (typeof body !== 'object' || body === null) {
         return { error: 'Invalid request body' };
@@ -98,6 +102,9 @@ export function validateFullProductInput(body: unknown): { error: string } | { d
         if (typeof d.name !== 'string' || !d.name.trim()) {
             return { error: 'Director name is required' };
         }
+        if (typeof d.location !== 'string' || typeof d.category !== 'string' || !isNonNegativeInt(d.order)) {
+            return { error: 'Invalid director location, category or order' };
+        }
         if (!Array.isArray(d.packages) || d.packages.length === 0) {
             return { error: 'Each director needs at least one package' };
         }
@@ -109,13 +116,46 @@ export function validateFullProductInput(body: unknown): { error: string } | { d
             if (typeof p.name !== 'string' || !p.name.trim()) {
                 return { error: 'Package name is required' };
             }
-            if (typeof p.priceSNS !== 'number' || typeof p.priceNoSNS !== 'number') {
-                return { error: 'Package prices must be numbers' };
+            // 음수나 NaN 가격도 typeof number라 통과했었음, DB 칸이 정수라 소수도 막음
+            if (!isNonNegativeInt(p.priceSNS) || !isNonNegativeInt(p.priceNoSNS)) {
+                return { error: 'Package prices must be non-negative integers' };
             }
-            for (const partner of (Array.isArray(p.partners) ? p.partners : [])) {
-                const role = (partner as Record<string, unknown>)?.role;
-                if (typeof role !== 'string' || !ALLOWED_PARTNER_ROLES.has(role)) {
-                    return { error: `Invalid partner role: ${String(role)}` };
+            if (typeof p.isSinglePrice !== 'boolean' || !isNonNegativeInt(p.order)) {
+                return { error: 'Invalid package isSinglePrice or order' };
+            }
+            if (!isNonNegativeInt(p.retouched)) {
+                return { error: 'retouched must be a non-negative integer' };
+            }
+            // 아래 칸들은 저장할 때 .trim()이나 배열 순회를 해서, 타입이 다르면 검증을 통과한 뒤 500이 났음
+            for (const key of ['shootingTime', 'locations', 'originalPhotos'] as const) {
+                if (typeof p[key] !== 'string') return { error: `${key} must be a string` };
+            }
+            for (const key of ['images', 'addons', 'inclusions', 'partners'] as const) {
+                if (!Array.isArray(p[key])) return { error: `${key} must be an array` };
+            }
+            for (const img of p.images as unknown[]) {
+                if (typeof (img as Record<string, unknown>)?.originalUrl !== 'string') {
+                    return { error: 'Invalid image' };
+                }
+            }
+            for (const addon of p.addons as unknown[]) {
+                const a = addon as Record<string, unknown>;
+                if (typeof a?.displayName !== 'string' || !isNonNegativeInt(a.price)) {
+                    return { error: 'Invalid add-on' };
+                }
+            }
+            for (const inclusion of p.inclusions as unknown[]) {
+                if (typeof (inclusion as Record<string, unknown>)?.name !== 'string') {
+                    return { error: 'Invalid inclusion' };
+                }
+            }
+            for (const partner of p.partners as unknown[]) {
+                const pt = partner as Record<string, unknown>;
+                if (typeof pt?.role !== 'string' || !ALLOWED_PARTNER_ROLES.has(pt.role)) {
+                    return { error: `Invalid partner role: ${String(pt?.role)}` };
+                }
+                if (typeof pt.displayName !== 'string' || !Array.isArray(pt.instagramHandles) || !pt.instagramHandles.every((h) => typeof h === 'string')) {
+                    return { error: 'Invalid partner' };
                 }
             }
         }
