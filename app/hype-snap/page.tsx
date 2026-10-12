@@ -9,7 +9,7 @@ import ProductSections from '../_components/product-sections';
 import HomeFooter from '../_components/home-footer';
 // Snap은 제주/서울 외에 경주/부산도 운영함
 const SNAP_REGIONS = ['Jeju', 'Seoul', 'Gyeongju', 'Busan'];
-// 따로 안 정하면 루트 레이아웃의 "HYPE WEDDING"이 Snap 페이지 제목으로 나갔음
+// 따로 안 정하면 루트 레이아웃의 "HYPE WEDDING"이 Snap 페이지 제목으로 나감
 export const metadata: import('next').Metadata = {
     title: 'HYPE SNAP',
     description: 'Casual photoshoots in Jeju, Seoul, Gyeongju and Busan with HYPE SNAP.',

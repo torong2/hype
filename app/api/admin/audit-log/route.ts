@@ -12,7 +12,7 @@ function safeDecrypt(value: string): string | null {
         return null;
     }
 }
-// 화면에서 고르는 날짜(YYYY-MM-DD)는 한국 날짜라 한국 0시로 바꿈 (그냥 new Date()하면 UTC 0시 = 한국 오전 9시라 9시간이 어긋났음)
+// 화면에서 고르는 날짜(YYYY-MM-DD)는 한국 날짜라 한국 0시로 바꿈 (그냥 new Date()하면 UTC 0시 = 한국 오전 9시라 9시간이 어긋남)
 function kstDate(value: string): Date {
     return /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00+09:00`) : new Date(value);
 }

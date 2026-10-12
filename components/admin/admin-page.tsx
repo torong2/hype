@@ -93,8 +93,8 @@ export default function AdminPage() {
     };
     useEffect(() => {
         // 어드민 세션(JWT 쿠키)이 만료된 채로 등록/수정 등을 시도하면 API가 401을 주는데,
-        // 각 패널이 이걸 그냥 "저장 실패"처럼 일반 에러로 보여줘서 원인을 알 수 없었음.
-        // 모든 /api/admin/* 요청을 가로채서 401이면 세션 만료 모달을 띄우도록 함.
+        // 각 패널은 이걸 그냥 "저장 실패" 같은 일반 에러로 보여줘서 원인을 알 수 없으니
+        // 모든 /api/admin/* 요청을 가로채서 401이면 세션 만료 모달을 띄움
         const originalFetch = window.fetch;
         window.fetch = async (...args) => {
             const response = await originalFetch(...args);
@@ -121,7 +121,7 @@ export default function AdminPage() {
     useEffect(() => {
         fetch('/api/admin/me')
             .then((res) => {
-            // 첫 화면에서 세션이 이미 끝나 있으면 에러 응답을 계정 정보로 써서 "undefined님"이 보였음
+            // 첫 화면에서 세션이 이미 끝나 있으면 에러 응답을 계정 정보로 쓰지 않고 만료 모달을 띄움 (안 그러면 "undefined님"이 보임)
             if (!res.ok) {
                 setSessionExpired(true);
                 return null;

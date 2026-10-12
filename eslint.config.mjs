@@ -23,7 +23,7 @@ const eslintConfig = [
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // prisma generate가 만드는 파일이라 검사하지 않음 (안 쓰는 eslint-disable 경고 37개가 여기서 나왔음)
+    // prisma generate가 만드는 파일이라 검사하지 않음 (검사하면 안 쓰는 eslint-disable 경고가 잔뜩 나옴)
     "app/generated/**",
   ]),
 ];

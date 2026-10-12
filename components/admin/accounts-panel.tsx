@@ -45,7 +45,7 @@ export default function AccountsPanel() {
             password: '',
         });
     }
-    // 서버 에러가 JSON이 아닐 때(500 등) res.json()이 실패해서 화면에 아무 반응이 없던 문제가 있었음
+    // 서버 에러가 JSON이 아닐 때(500 등)도 res.json() 실패를 잡아서 상태 코드로 안내함
     async function alertError(res: Response) {
         const data = await res.json().catch(() => null);
         alert(data?.message ?? `요청에 실패했습니다 (${res.status})`);

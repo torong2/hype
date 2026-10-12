@@ -14,7 +14,7 @@ describe('groupIntoVariants', () => {
 
   it('가격이 다르면 별개 그룹(variant)으로 분리', () => {
     // 같은 이름의 addon("4K Cinematic Drone Shooting")이 패키지마다
-    // 가격이 달라서 실제로 발생했던 collision 버그 케이스
+    // 가격이 다른 경우
     const rows = [
       { packageId: 1, addonId: 10, order: 0, price: 87, desc: 'Weather permitting' },
       { packageId: 2, addonId: 10, order: 0, price: 128, desc: 'Weather permitting' },

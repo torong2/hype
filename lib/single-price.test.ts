@@ -8,7 +8,6 @@ describe('applySinglePriceToggle', () => {
 
   it('꺼면 두 가격 모두 비움', () => {
     // 체크 해제 시 이전 값이 남아있으면 헷갈릴 수 있어서 비우기로 한 부분
-    // (실수로 값이 0으로 저장됐던 프로덕션 사고 이후 추가된 동작)
     expect(applySinglePriceToggle(false, '2570')).toEqual({ priceSNS: '', priceNoSNS: '' });
   });
 

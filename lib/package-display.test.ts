@@ -10,7 +10,7 @@ describe('parseShootDetailValue', () => {
 
   it('하이픈으로 된 숫자 범위는 통째로 숫자로 인식', () => {
     // "4.5 - 5 hours"에서 "4.5"만 큰 글씨로 나오고 "- 5 hours"가
-    // 작은 글씨로 잘못 표시되던 프로덕션 버그였음
+    // 작은 글씨로 표시되면 안 됨
     expect(parseShootDetailValue('4.5 - 5 hours')).toEqual({ num: '4.5 - 5', unit: 'hours' });
     expect(parseShootDetailValue('3-4 sites')).toEqual({ num: '3-4', unit: 'sites' });
     expect(parseShootDetailValue('2-3 sites')).toEqual({ num: '2-3', unit: 'sites' });
@@ -30,13 +30,13 @@ describe('splitAddonDescIntoLines', () => {
   });
 
   it('숫자 소수점은 문장 끝으로 착각하지 않음', () => {
-    // "1.5 hours"가 "1." / "5 hours"로 잘못 쪼개지던 버그
+    // "1.5 hours"가 "1." / "5 hours"로 쪼개지면 안 됨
     const input = 'Additional shooting time approx. 1.5 hours.';
     expect(splitAddonDescIntoLines(input)).not.toContain('1.\n5');
   });
 
   it('"Approx." 같은 줄임말 뒤에서는 줄바꿈하지 않음', () => {
-    // "Approx." 혼자 한 줄로 떨어지던 프로덕션 버그
+    // "Approx." 혼자 한 줄로 떨어지면 안 됨
     const input = 'Approx. 3 min music video format (with BGM). Natural direction.';
     const result = splitAddonDescIntoLines(input);
     expect(result).not.toMatch(/^Approx\.\n/);

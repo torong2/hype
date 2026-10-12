@@ -9,7 +9,7 @@ export async function PATCH(request: NextRequest) {
     }
     const body = await request.json().catch(() => null);
     const { currentPassword, newPassword } = (body ?? {}) as Record<string, unknown>;
-    // 문자열이 아니면 아래 bcrypt에서 500이 났음
+    // 문자열이 아니면 아래 bcrypt에서 에러가 나서 먼저 400으로 막음
     if (typeof currentPassword !== 'string' || typeof newPassword !== 'string' || !currentPassword || !newPassword) {
         return NextResponse.json({ error: 'Both current and new password are required.' }, { status: 400 });
     }

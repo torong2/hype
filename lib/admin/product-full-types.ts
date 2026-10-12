@@ -116,7 +116,7 @@ export function validateFullProductInput(body: unknown): { error: string } | { d
             if (typeof p.name !== 'string' || !p.name.trim()) {
                 return { error: 'Package name is required' };
             }
-            // 음수나 NaN 가격도 typeof number라 통과했었음, DB 칸이 정수라 소수도 막음
+            // 음수나 NaN도 typeof number라 따로 막고, DB 칸이 정수라 소수도 막음
             if (!isNonNegativeInt(p.priceSNS) || !isNonNegativeInt(p.priceNoSNS)) {
                 return { error: 'Package prices must be non-negative integers' };
             }
@@ -126,7 +126,7 @@ export function validateFullProductInput(body: unknown): { error: string } | { d
             if (!isNonNegativeInt(p.retouched)) {
                 return { error: 'retouched must be a non-negative integer' };
             }
-            // 아래 칸들은 저장할 때 .trim()이나 배열 순회를 해서, 타입이 다르면 검증을 통과한 뒤 500이 났음
+            // 아래 칸들은 저장할 때 .trim()이나 배열 순회를 해서, 타입이 다르면 저장 중에 에러가 남
             for (const key of ['shootingTime', 'locations', 'originalPhotos'] as const) {
                 if (typeof p[key] !== 'string') return { error: `${key} must be a string` };
             }

@@ -102,7 +102,7 @@ export async function DELETE(request: NextRequest, props: {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     try {
-        // DB를 먼저 지우고 R2 파일은 그다음에 정리 (예전엔 R2를 먼저 지워서 DB 삭제가 실패하면 사진만 사라진 리뷰가 남았음)
+        // DB를 먼저 지우고 R2 파일은 그다음에 정리 (R2를 먼저 지우면 DB 삭제가 실패했을 때 사진만 사라진 리뷰가 남음)
         // R2 삭제가 실패하면 파일만 저장소에 남고 화면에는 영향 없음
         await prisma.review.delete({ where: { id: reviewId } });
         await Promise.all(review.images.map((img) => deleteFileFromR2(img.url).catch(() => { })));

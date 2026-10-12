@@ -1,7 +1,6 @@
 import { prisma } from '@/lib/prisma';
-// Date는 객체라 !==로 비교하면 같은 시각이어도 항상 다르게 나와서 안 바뀐 createdAt까지 기록됐었음
+// Date는 객체라 !==로 비교하면 같은 시각이어도 항상 다르게 나와서 따로 시각 값으로 비교함
 // updatedAt은 저장할 때마다 자동으로 바뀌는 칸이라 기록할 의미가 없어서 뺌
-// (2026-10-12 운영 기록 150건 중 createdAt 61건, updatedAt 61건이 이런 기록이었음)
 const SKIP_FIELDS = new Set(['updatedAt']);
 function toLogValue(value: unknown): string | null {
     if (value == null)
