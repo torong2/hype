@@ -47,16 +47,12 @@ function useReplayReveal(
   }, deps);
 }
 export default function ReviewFeatured() {
-  const { featuredReviews: reviews, refreshFeatured } = useFeaturedReviews();
+  const { featuredReviews: reviews, refreshFeatured, applyOptimisticFeatured } = useFeaturedReviews();
   const ref = useRef<HTMLDivElement>(null);
   const { data: session } = useSession();
   const isModerator = session?.user?.role === 'master';
   const [selected, setSelected] = useState<Set<number>>(new Set());
-  const [removed, setRemoved] = useState<Set<number>>(new Set());
-  const visibleReviews = useMemo(
-    () => reviews.filter((r) => !removed.has(r.id)),
-    [reviews, removed],
-  );
+  const visibleReviews = reviews;
   const visibleReviewIdsKey = useMemo(
     () => visibleReviews.map((r) => r.id).join(','),
     [visibleReviews],
@@ -96,7 +92,9 @@ export default function ReviewFeatured() {
     );
     const succeededIds = results.filter((r) => r.ok).map((r) => r.id);
     const failedCount = results.length - succeededIds.length;
-    setRemoved((prev) => new Set([...prev, ...succeededIds]));
+    // 해제한 리뷰는 공용 목록에서 바로 뺌 (예전엔 이 컴포넌트에 따로 숨김 목록을 들고 있어서,
+    // 같은 리뷰를 다시 추천해도 숨김 목록에 남아 새로고침 전까지 안 보였음)
+    applyOptimisticFeatured([], succeededIds);
     refreshFeatured();
     if (failedCount > 0) {
       alert(`${failedCount} review(s) failed to unfeature. Please try again.`);

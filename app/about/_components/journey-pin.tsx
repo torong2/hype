@@ -130,11 +130,12 @@ export default function JourneyPin({
     let intervalId: number | undefined;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        // "보임" 신호가 연달아 오면 타이머가 두 개 돌면서 사진이 두 배로 빨리 넘어가서, 이미 돌고 있으면 새로 안 만듦
+        if (entry.isIntersecting && intervalId === undefined) {
           intervalId = window.setInterval(() => {
             setActivePhotoIndex((prev) => (prev + 1) % photos.length);
           }, 2600);
-        } else if (intervalId !== undefined) {
+        } else if (!entry.isIntersecting && intervalId !== undefined) {
           clearInterval(intervalId);
           intervalId = undefined;
         }
