@@ -312,16 +312,6 @@ bash /root/hypepig/deploy/maintenance-off.sh     # 끄기
 | 연락 이메일 | `app/inquiry/_components/inquiry-client.tsx`, `app/partnership/_components/partnership-client.tsx`, `app/_components/home-footer.tsx` |
 | 인스타그램 | `app/product/[id]/_components/wedding-detail.tsx` |
 
-### 클라이언트와 정한 사항
-
-바꾸기 전에 클라이언트와 먼저 얘기해야 하는 것들입니다.
-
-- FAQ 문구는 클라이언트가 쓰던 원문 그대로입니다 (오타, 표현 포함). 임의로 고치지 않습니다
-- 어드민 manager 계정도 회원 개인정보 전체를 볼 수 있습니다. 의도된 설계이고, 대신 열람 기록이 감사 기록에 남습니다
-- 패키지 가격은 로그인한 회원에게만 보여줍니다
-- 비밀번호를 바꿔도 다른 기기 로그인은 끊지 않습니다
-- 파트너십 페이지(`/partnership`)는 "Coming Soon"으로 막아 둔 상태입니다. 실제 화면은 `app/partnership/_components/partnership-client.tsx`에 그대로 있고, 다시 열 때는 `app/partnership/page.tsx`의 Coming Soon 블록을 `<PartnershipClient />`로 바꾸면 됩니다
-
 ## 8. DB
 
 - 스키마: `prisma/schema.prisma`
