@@ -19,13 +19,15 @@ export async function PATCH(request: NextRequest, props: {
     if (!checkRateLimit(`comment-modify:${getClientIp(request)}`, 20, 10 * 60 * 1000)) {
         return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
     }
-    const { commentId } = await props.params;
+    const { id: reviewIdParam, commentId } = await props.params;
     const id = parseId(commentId);
-    if (id === null) {
+    const reviewId = parseId(reviewIdParam);
+    if (id === null || reviewId === null) {
         return badRequest('reviews/:id/comments/:commentId', 'invalid id');
     }
     const comment = await prisma.comment.findUnique({ where: { id } });
-    if (!comment || comment.deletedAt) {
+    // 주소의 리뷰에 달린 댓글이 아니면 없는 것으로 처리 (다른 리뷰 주소로 댓글을 고치지 못하게)
+    if (!comment || comment.deletedAt || comment.reviewId !== reviewId) {
         return NextResponse.json({ error: 'comment not found' }, { status: 404 });
     }
     let body: Record<string, any>;
@@ -68,13 +70,15 @@ export async function DELETE(request: NextRequest, props: {
     if (!checkRateLimit(`comment-modify:${getClientIp(request)}`, 20, 10 * 60 * 1000)) {
         return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
     }
-    const { commentId } = await props.params;
+    const { id: reviewIdParam, commentId } = await props.params;
     const id = parseId(commentId);
-    if (id === null) {
+    const reviewId = parseId(reviewIdParam);
+    if (id === null || reviewId === null) {
         return badRequest('reviews/:id/comments/:commentId', 'invalid id');
     }
     const comment = await prisma.comment.findUnique({ where: { id } });
-    if (!comment || comment.deletedAt) {
+    // 주소의 리뷰에 달린 댓글이 아니면 없는 것으로 처리 (다른 리뷰 주소로 댓글을 고치지 못하게)
+    if (!comment || comment.deletedAt || comment.reviewId !== reviewId) {
         return NextResponse.json({ error: 'comment not found' }, { status: 404 });
     }
     const body = await request.json().catch(() => ({}));

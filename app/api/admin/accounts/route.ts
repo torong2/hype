@@ -41,16 +41,28 @@ export async function POST(request: NextRequest) {
     if (!adminId) {
         return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
     }
-    const body = await request.json();
-    const { loginId, name, phone, role, isActive, password } = body;
-    if (!loginId || !name || !phone || !role || !password) {
+    const body = await request.json().catch(() => null);
+    const { loginId, name, phone, role, isActive, password } = (body ?? {}) as Record<string, unknown>;
+    if (typeof loginId !== 'string' || typeof name !== 'string' || typeof phone !== 'string' || typeof password !== 'string' ||
+        !loginId.trim() || !name.trim() || !phone.trim() || !password) {
         return NextResponse.json({ message: 'Missing required fields' }, { status: 400 });
+    }
+    // 화면은 master/manager만 보내지만 서버가 아무 문자열이나 받고 있었음
+    if (role !== 'master' && role !== 'manager') {
+        return NextResponse.json({ message: 'role must be master or manager' }, { status: 400 });
+    }
+    // 내 비밀번호 변경(api/admin/me/password)과 같은 길이 기준
+    if (password.length < 8 || password.length > 100) {
+        return NextResponse.json({ message: 'Password must be 8 to 100 characters' }, { status: 400 });
+    }
+    if (isActive !== undefined && typeof isActive !== 'boolean') {
+        return NextResponse.json({ message: 'isActive must be a boolean' }, { status: 400 });
     }
     const hashedPassword = await bcrypt.hash(password, 12);
     try {
-        await prisma.admin.create({
+        const created = await prisma.admin.create({
             data: {
-                loginId,
+                loginId: loginId.trim(),
                 name: encrypt(name.trim()),
                 phone: encrypt(phone.trim()),
                 role,
@@ -58,6 +70,10 @@ export async function POST(request: NextRequest) {
                 password: hashedPassword,
             },
         });
+        // 계정을 누가 만들었는지 남김 (활성/비활성 전환도 감사기록에 남고 있음)
+        await prisma.auditLog.create({
+            data: { adminId, model: 'Admin', recordId: created.id, field: 'create', oldValue: null, newValue: `${created.loginId} (${created.role})` },
+        }).catch((e) => console.error('[POST /api/admin/accounts] audit log failed', e));
         return NextResponse.json({ message: 'Account created successfully' }, { status: 201 });
     }
     catch (e) {

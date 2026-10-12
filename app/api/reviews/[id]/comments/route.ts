@@ -68,6 +68,7 @@ export async function POST(request: NextRequest, props: {
     let parent: {
         reviewId: number;
         userId: string | null;
+        deletedAt: Date | null;
     } | null = null;
     let parentIdNum: number | null = null;
     if (parentId !== undefined && parentId !== null) {
@@ -77,10 +78,13 @@ export async function POST(request: NextRequest, props: {
         }
         parent = await prisma.comment.findUnique({
             where: { id: parentIdNum },
-            select: { reviewId: true, userId: true },
+            select: { reviewId: true, userId: true, deletedAt: true },
         });
         if (!parent || parent.reviewId !== reviewId) {
             return badRequest('reviews/:id/comments', 'invalid parentId');
+        }
+        if (parent.deletedAt) {
+            return badRequest('reviews/:id/comments', 'cannot reply to a deleted comment');
         }
     }
     let finalUserId: string | null = null;

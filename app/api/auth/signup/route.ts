@@ -96,6 +96,17 @@ export async function POST(req: NextRequest) {
       );
     }
   }
+  // middleName은 선택 항목이라 위 필수 목록에 없어서, 문자열이 아니면 아래 trim()에서 500이 났음
+  if (
+    middleName !== undefined &&
+    middleName !== null &&
+    (typeof middleName !== 'string' || middleName.length > 100)
+  ) {
+    return NextResponse.json(
+      { success: false, message: 'Invalid field: middleName' },
+      { status: 400 },
+    );
+  }
   if (
     gender !== undefined &&
     gender !== null &&
