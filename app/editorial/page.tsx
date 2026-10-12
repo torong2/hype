@@ -9,18 +9,19 @@ import MagazineGrid from './_components/magazine-grid';
 import Pagination from '@/components/pagination';
 import HomeFooter from '@/app/_components/home-footer';
 import type { Metadata } from 'next';
+import { firstParam, pageParam, type SearchParamValue } from '@/lib/search-params';
 export const metadata: Metadata = { title: 'Editorial | HYPE WEDDING' };
 const PAGE_SIZE = 9;
 type Props = {
     searchParams: Promise<{
-        brand?: string;
-        page?: string;
+        brand?: SearchParamValue;
+        page?: SearchParamValue;
     }>;
 };
 export default async function MagazinePage({ searchParams }: Props) {
     const { brand: brandParam, page } = await searchParams;
-    const brand = brandParam === 'hype-snap' ? 'hype-snap' : 'hype-wedding';
-    const currentPage = Number(page) || 1;
+    const brand = firstParam(brandParam) === 'hype-snap' ? 'hype-snap' : 'hype-wedding';
+    const currentPage = pageParam(page);
     const where = { published: true };
     const orderBy = [
         { isPinned: 'desc' as const },

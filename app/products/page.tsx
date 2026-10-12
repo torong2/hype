@@ -6,13 +6,14 @@ import { regionSubTabs } from '@/lib/service-sub-tabs';
 import { prisma } from '@/lib/prisma';
 import { productCardSelect, toProductCards } from '@/lib/product-card-data';
 import ProductSections from '../_components/product-sections';
+import { firstParam, type SearchParamValue } from '@/lib/search-params';
 import HomeFooter from '../_components/home-footer';
 export default async function ProductPage({ searchParams, }: {
     searchParams: Promise<{
-        section?: string;
+        section?: SearchParamValue;
     }>;
 }) {
-    const { section } = await searchParams;
+    const section = firstParam((await searchParams).section);
     const productsRaw = await prisma.product.findMany({
         where: { section },
         orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
