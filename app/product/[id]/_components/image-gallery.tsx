@@ -52,6 +52,22 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
     // 클릭할 때마다 바뀌는 mainLoaded와 달리, 갤러리(작가)가 바뀔 때만 리셋되는 "첫 사진 표시 완료" 표시
     const [firstLoaded, setFirstLoaded] = useState(mainLoaded);
     const [zoomOpen, setZoomOpen] = useState(false);
+    // 확대 화면이 열려 있는 동안 Esc로 닫고, 뒤 페이지가 같이 스크롤되지 않게 막음
+    useEffect(() => {
+        if (!zoomOpen)
+            return;
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape')
+                setZoomOpen(false);
+        };
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        window.addEventListener('keydown', onKey);
+        return () => {
+            document.body.style.overflow = prevOverflow;
+            window.removeEventListener('keydown', onKey);
+        };
+    }, [zoomOpen]);
     const trackRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
         const first = allImages[0];

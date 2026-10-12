@@ -136,6 +136,7 @@ export default async function ReviewPage({
                     productType={productType}
                     location={location}
                     directorId={directorId}
+                    brand={activeBrand}
                   />
                 </Suspense>
                 <ReviewListClient

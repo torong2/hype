@@ -53,7 +53,7 @@ export default function FloatingContactButton() {
             We&apos;ll be in touch within 1–2 business days.
           </p>
           <Link
-            href="/inquiry"
+            href={brand === 'hype-snap' ? '/inquiry?brand=hype-snap' : '/inquiry'}
             style={{
               display: 'block',
               textAlign: 'center',

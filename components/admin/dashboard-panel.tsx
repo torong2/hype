@@ -84,6 +84,7 @@ export default function DashboardPanel({ onNavigation, isMobile, }: {
     isMobile: boolean;
 }) {
     const [state, setState] = useState<Stats | null>(null);
+    const [statsError, setStatsError] = useState(false);
     const [ga, setGa] = useState<GaSummary | null>(null);
     const [gaError, setGaError] = useState(false);
     const [daily, setDaily] = useState<GaDailyPoint[] | null>(null);
@@ -103,9 +104,11 @@ export default function DashboardPanel({ onNavigation, isMobile, }: {
             .finally(() => setSearching(false));
     }
     useEffect(() => {
+        // 실패하면 state가 계속 비어서 "Loading..."만 보이던 문제가 있어서 실패 안내로 바꿈
         fetch('/api/admin/stats')
-            .then((res) => res.json())
-            .then((data) => setState(data));
+            .then((res) => (res.ok ? res.json() : Promise.reject()))
+            .then((data) => setState(data))
+            .catch(() => setStatsError(true));
         fetch('/api/admin/analytics')
             .then((res) => (res.ok ? res.json() : Promise.reject()))
             .then((data) => setGa(data))
@@ -127,6 +130,8 @@ export default function DashboardPanel({ onNavigation, isMobile, }: {
         'Photographers in Seoul': 'Photographers · Seoul',
         'Casual Photoshoot in Jeju': 'Casual · Jeju',
         'Casual Photoshoot in Seoul': 'Casual · Seoul',
+        'Casual Photoshoot in Gyeongju': 'Casual · Gyeongju',
+        'Casual Photoshoot in Busan': 'Casual · Busan',
         Magazine: 'Magazine',
     };
     return (<div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -155,7 +160,7 @@ export default function DashboardPanel({ onNavigation, isMobile, }: {
       </div>
 
       {!state ? (<div style={{ color: '#000', fontSize: 13, padding: '24px 0' }}>
-          Loading...
+          {statsError ? '통계를 불러오지 못했습니다. 새로고침해 주세요.' : 'Loading...'}
         </div>) : (<>
           
           <div style={{

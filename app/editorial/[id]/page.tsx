@@ -22,7 +22,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         return { title: 'Not Found' };
     return {
         title: magazine.title,
-        description: magazine.content.slice(0, 160),
+        // content는 에디터 HTML이라 그대로 자르면 검색 결과, 공유 미리보기에 태그가 보였음
+        description: magazine.content.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160),
     };
 }
 export default async function MagazineDetailPage({ params }: Props) {

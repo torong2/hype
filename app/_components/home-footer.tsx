@@ -1,5 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
+import { useBrand } from '@/components/brand-context';
 import { useState } from 'react';
 import PrivacyPolicyModal from '@/components/privacy-policy-modal';
 import TermsOfServiceModal from '@/components/terms-of-service-modal';
@@ -7,6 +8,8 @@ export default function HomeFooter() {
     const [showPrivacyModal, setShowPrivacyModal] = useState(false);
     const [showTermsModal, setShowTermsModal] = useState(false);
     const router = useRouter();
+    // Snap 페이지 푸터에서 들어가면 파트너십 페이지도 Snap으로 보이게 brand를 넘김
+    const { brand } = useBrand();
     return (<footer style={{
             borderTop: '1px solid silver',
             padding: '24px 40px',
@@ -34,7 +37,7 @@ export default function HomeFooter() {
         }}>
             Privacy Policy
           </button>
-          <button onClick={() => router.push('/partnership')} style={{
+          <button onClick={() => router.push(brand === 'hype-snap' ? '/partnership?brand=hype-snap' : '/partnership')} style={{
             fontSize: 12,
             color: '#000',
             background: 'none',
