@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAdminId } from '@/lib/admin-auth';
 import { validateFullProductInput } from '@/lib/admin/product-full-types';
 import { createFullProduct } from '@/lib/admin/product-full-service';
+import { logProductAction, summarizeProduct } from '@/lib/audit-log';
 
 export async function POST(request: NextRequest) {
     const adminId = await getAdminId(request);
@@ -18,6 +19,8 @@ export async function POST(request: NextRequest) {
 
     try {
         const productId = await createFullProduct(validated.data);
+        const { title, directors } = validated.data;
+        await logProductAction(adminId, productId, 'create', null, summarizeProduct(title, directors.map((d) => d.packages.length)));
         return NextResponse.json({ id: productId }, { status: 201 });
     }
     catch (e) {

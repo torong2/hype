@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAdminId } from '@/lib/admin-auth';
 import { validateFullProductInput } from '@/lib/admin/product-full-types';
 import { getFullProduct, replaceFullProduct, deleteFullProduct } from '@/lib/admin/product-full-service';
+import { logProductAction, summarizeProduct } from '@/lib/audit-log';
+
+type ExistingProduct = NonNullable<Awaited<ReturnType<typeof getFullProduct>>>;
+function summarizeExisting(product: ExistingProduct): string {
+    return summarizeProduct(product.title, product.directors.map((d) => d.director.packages.length));
+}
 
 function parseId(id: string): number | null {
     const n = Number(id);
@@ -56,6 +62,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
             return NextResponse.json({ error: 'Product not found' }, { status: 404 });
 
         await replaceFullProduct(productId, validated.data);
+        const { title, directors } = validated.data;
+        await logProductAction(adminId, productId, 'update', summarizeExisting(existing), summarizeProduct(title, directors.map((d) => d.packages.length)));
         return NextResponse.json({ ok: true });
     }
     catch (e) {
@@ -80,6 +88,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
             return NextResponse.json({ error: 'Product not found' }, { status: 404 });
 
         await deleteFullProduct(productId);
+        await logProductAction(adminId, productId, 'delete', summarizeExisting(existing), null);
         return NextResponse.json({ ok: true });
     }
     catch (e) {

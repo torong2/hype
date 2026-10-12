@@ -4,6 +4,7 @@ import { useSession } from 'next-auth/react';
 import BulkActions from '@/components/admin/bulk-actions';
 import { isStrongGuestPassword, GUEST_PASSWORD_HINT } from '@/lib/guest-password';
 import { promptGuestPassword } from '@/lib/guest-password-prompt';
+import { REVIEW_NAME_MAX, GUEST_PASSWORD_MAX } from '@/lib/review-validation';
 type CommentNode = {
     id: number;
     content: string;
@@ -287,8 +288,8 @@ export default function CommentSection({ reviewId, initialComments, }: {
         {replyingTo === comment.id && (<div className="flex flex-col gap-2 rounded-xl border border-dashed border-[#ddd] bg-[#fafafa] p-3" style={{ marginLeft: 24, marginTop: 8 }}>
             <textarea className={errors.replyContent ? inputErrorClass : inputClass} style={{ minHeight: 60 }} value={replyContent} onChange={(e) => { setReplyContent(e.target.value); setErrors((prev) => ({ ...prev, replyContent: false })); }} placeholder="Write a reply"/>
             {!session && (<div className="flex gap-2">
-                <input className={errors.replyGuestName ? inputErrorClass : inputClass} value={replyGuestName} onChange={(e) => { setReplyGuestName(e.target.value); setErrors((prev) => ({ ...prev, replyGuestName: false })); }} placeholder="Name"/>
-                <input className={errors.replyGuestPassword ? inputErrorClass : inputClass} type="password" value={replyGuestPassword} onChange={(e) => { setReplyGuestPassword(e.target.value); setErrors((prev) => ({ ...prev, replyGuestPassword: false })); }} placeholder="Password"/>
+                <input className={errors.replyGuestName ? inputErrorClass : inputClass} value={replyGuestName} maxLength={REVIEW_NAME_MAX} onChange={(e) => { setReplyGuestName(e.target.value); setErrors((prev) => ({ ...prev, replyGuestName: false })); }} placeholder="Name"/>
+                <input className={errors.replyGuestPassword ? inputErrorClass : inputClass} type="password" value={replyGuestPassword} maxLength={GUEST_PASSWORD_MAX} onChange={(e) => { setReplyGuestPassword(e.target.value); setErrors((prev) => ({ ...prev, replyGuestPassword: false })); }} placeholder="Password"/>
               </div>)}
             <button onClick={() => handleSubmit(comment.id)} disabled={submitting} className="cursor-pointer self-end whitespace-nowrap rounded-lg border-none bg-[#0D0D0D] px-4 py-1.5 text-[13px] font-semibold text-white transition-opacity hover:opacity-85 disabled:opacity-50">
               Submit
@@ -307,8 +308,8 @@ export default function CommentSection({ reviewId, initialComments, }: {
       <div className="mb-6 flex flex-col gap-2 rounded-xl border border-[#eee] bg-[#fafafa] p-4">
         <textarea className={`${errors.content ? inputErrorClass : inputClass} bg-white`} style={{ minHeight: 70 }} value={content} onChange={(e) => { setContent(e.target.value); setErrors((prev) => ({ ...prev, content: false })); }} placeholder="Write a comment"/>
         {!session && (<div className="flex gap-2">
-            <input className={`${errors.guestName ? inputErrorClass : inputClass} bg-white`} value={guestName} onChange={(e) => { setGuestName(e.target.value); setErrors((prev) => ({ ...prev, guestName: false })); }} placeholder="Name"/>
-            <input className={`${errors.guestPassword ? inputErrorClass : inputClass} bg-white`} type="password" value={guestPassword} onChange={(e) => { setGuestPassword(e.target.value); setErrors((prev) => ({ ...prev, guestPassword: false })); }} placeholder="Password"/>
+            <input className={`${errors.guestName ? inputErrorClass : inputClass} bg-white`} value={guestName} maxLength={REVIEW_NAME_MAX} onChange={(e) => { setGuestName(e.target.value); setErrors((prev) => ({ ...prev, guestName: false })); }} placeholder="Name"/>
+            <input className={`${errors.guestPassword ? inputErrorClass : inputClass} bg-white`} type="password" value={guestPassword} maxLength={GUEST_PASSWORD_MAX} onChange={(e) => { setGuestPassword(e.target.value); setErrors((prev) => ({ ...prev, guestPassword: false })); }} placeholder="Password"/>
           </div>)}
         <button onClick={() => handleSubmit(null)} disabled={submitting} className="cursor-pointer self-end whitespace-nowrap rounded-lg border-none bg-[#0D0D0D] px-4 py-1.5 text-[13px] font-semibold text-white transition-opacity hover:opacity-85 disabled:opacity-50">
           {submitting ? 'Posting...' : 'Post Comment'}
