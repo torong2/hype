@@ -45,9 +45,6 @@ export default function MyAccountPanel() {
         <h2 style={{ fontSize: 22, fontWeight: 700, color: '#000', letterSpacing: '-0.3px' }}>
           Change Password
         </h2>
-        <p style={{ fontSize: 12, color: '#000', marginTop: 4 }}>
-          After changing your password, you will be logged out automatically.
-        </p>
       </div>
 
       <div style={{ background: '#fff', border: '1px solid #000', borderRadius: 16, padding: 24, maxWidth: 480 }}>
