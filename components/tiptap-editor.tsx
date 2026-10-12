@@ -92,10 +92,15 @@ const TiptapEditor = forwardRef<TiptapEditorHandle, {
     content: string;
     onChange: (html: string) => void;
     onImagesChange?: (urls: string[]) => void;
-}>(function TiptapEditor({ content, onChange, onImagesChange }, ref) {
+    // 본문 이미지 업로드 중인지 바깥(글쓰기 폼)에 알림, 업로드 중에 저장하면 이미지가 빠진 채 저장됐음
+    onUploadingChange?: (uploading: boolean) => void;
+}>(function TiptapEditor({ content, onChange, onImagesChange, onUploadingChange }, ref) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [pendingFiles, setPendingFiles] = useState<File[]>([]);
     const [uploading, setUploading] = useState(false);
+    useEffect(() => {
+        onUploadingChange?.(uploading);
+    }, [uploading, onUploadingChange]);
     const [dragPendingIdx, setDragPendingIdx] = useState<number | null>(null);
     const pendingPreviewUrls = useMemo(
         () => pendingFiles.map((f) => URL.createObjectURL(f)),

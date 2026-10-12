@@ -49,6 +49,10 @@ export default function MagazineWriteForm({
   const [title, setTitle] = useState(initialTitle);
   const [content, setContent] = useState(initialContent);
   const [contentImages, setContentImages] = useState<string[]>([]);
+  const [editorUploading, setEditorUploading] = useState(false);
+  // 새 글을 한 번 만들고 나면 그 id를 기억해서, 이후 저장(커버 업로드 실패 후 재시도 등)은 새로 만들지 않고 수정함
+  // 예전엔 글 생성 뒤 오류가 나면 다시 저장할 때 같은 글이 하나 더 생겼음
+  const [savedId, setSavedId] = useState<number | undefined>(undefined);
   const [errors, setErrors] = useState<{ title?: boolean; content?: boolean }>(
     {},
   );
@@ -99,10 +103,14 @@ export default function MagazineWriteForm({
       alert('Please enter a title.');
       return;
     }
+    if (editorUploading) {
+      alert('Please wait until the images finish uploading.');
+      return;
+    }
     setSubmitting(true);
     try {
-      let id = magazineId;
-      if (isEdit) {
+      let id = magazineId ?? savedId;
+      if (id !== undefined) {
         const res = await fetch(`/api/magazine/${id}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
@@ -129,6 +137,7 @@ export default function MagazineWriteForm({
         }
         const magazine = await res.json();
         id = magazine.id;
+        setSavedId(magazine.id);
       }
       if (coverFile) {
         const fd = new FormData();
@@ -142,6 +151,9 @@ export default function MagazineWriteForm({
         }
       }
       router.push(`/editorial/${id}`);
+    } catch (e) {
+      console.error('[magazine save]', e);
+      alert('Something went wrong while saving. Please check your connection and try again.');
     } finally {
       setSubmitting(false);
     }
@@ -199,7 +211,7 @@ export default function MagazineWriteForm({
               </button>
               <button
                 onClick={handleSave}
-                disabled={submitting}
+                disabled={submitting || editorUploading}
                 style={{
                   padding: '8px 16px',
                   borderRadius: 6,
@@ -266,6 +278,7 @@ export default function MagazineWriteForm({
                 setErrors((prev) => ({ ...prev, content: false }));
               }}
               onImagesChange={setContentImages}
+              onUploadingChange={setEditorUploading}
             />
           </div>
         </div>
@@ -494,7 +507,7 @@ export default function MagazineWriteForm({
             <button
               type="button"
               onClick={handleSave}
-              disabled={submitting}
+              disabled={submitting || editorUploading}
               style={{
                 padding: '12px 20px',
                 borderRadius: 8,
@@ -506,7 +519,7 @@ export default function MagazineWriteForm({
                 fontWeight: 700,
               }}
             >
-              {submitting ? 'Saving...' : published ? 'Publish' : 'Save Draft'}
+              {submitting ? 'Saving...' : editorUploading ? 'Uploading images...' : published ? 'Publish' : 'Save Draft'}
             </button>
           </div>
         </div>
