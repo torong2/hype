@@ -32,7 +32,7 @@ export async function POST(request: NextRequest, props: {
         return NextResponse.json({ error: 'review not found' }, { status: 404 });
     }
     if (review.userId) {
-        return badRequest('reviews/:id/verify-password', '회원 작성 리뷰입니다');
+        return badRequest('reviews/:id/verify-password', 'This review was posted by a member');
     }
     let body: Record<string, any>;
     try {

@@ -173,7 +173,7 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
     return (<div className="flex flex-col-reverse gap-3 lg:relative lg:block">
       
       {allImages.length > 0 && (<div className="flex flex-row items-center gap-1 flex-shrink-0 lg:flex-col lg:w-16 lg:absolute lg:right-0 lg:top-0 lg:h-full">
-          <button type="button" onClick={() => scrollByStep(-1)} aria-label="이전 썸네일" className="shrink-0 flex items-center justify-center bg-none p-1 cursor-pointer text-black">
+          <button type="button" onClick={() => scrollByStep(-1)} aria-label="Previous thumbnail" className="shrink-0 flex items-center justify-center bg-none p-1 cursor-pointer text-black">
             {isMobile ? <ChevronLeft size={18}/> : <ChevronUp size={18}/>}
           </button>
 
@@ -188,7 +188,7 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
               </button>))}
           </div>
 
-          <button type="button" onClick={() => scrollByStep(1)} aria-label="다음 썸네일" className="shrink-0 flex items-center justify-center bg-none p-1 cursor-pointer text-black">
+          <button type="button" onClick={() => scrollByStep(1)} aria-label="Next thumbnail" className="shrink-0 flex items-center justify-center bg-none p-1 cursor-pointer text-black">
             {isMobile ? <ChevronRight size={18}/> : <ChevronDown size={18}/>}
           </button>
         </div>)}
@@ -200,7 +200,7 @@ export default function ImageGallery({ mainImageUrl, mainBlurDataUrl, images, }:
                     width: '100%', height: 'auto',
                     filter: 'blur(16px)', transform: 'scale(1.1)', opacity: mainLoaded ? 0 : 1, transition: 'opacity 0.2s ease-out',
                 }}/>)}
-            <button type="button" onClick={() => setZoomOpen(true)} aria-label="이미지 확대" className="block w-full bg-none p-0 cursor-zoom-in">
+            <button type="button" onClick={() => setZoomOpen(true)} aria-label="Zoom image" className="block w-full bg-none p-0 cursor-zoom-in">
               <Image key={selected} src={selected} alt="product" width={900} height={1200} unoptimized priority onLoad={() => {
                     setMainLoaded(true);
                     setFirstLoaded(true);

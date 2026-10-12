@@ -104,8 +104,10 @@ export default function AdminPage() {
                 : input instanceof Request
                     ? input.url
                     : input.toString();
+            // /api/images(히어로), /api/products(상품 목록)도 어드민 전용이라 같이 봄
+            const isAdminApi = url.includes('/api/admin/') || url.includes('/api/images') || /\/api\/products(\?|$)/.test(url);
             if (response.status === 401 &&
-                url.includes('/api/admin/') &&
+                isAdminApi &&
                 !url.includes('/api/admin/login') &&
                 !url.includes('/api/admin/me')) {
                 setSessionExpired(true);
@@ -118,8 +120,17 @@ export default function AdminPage() {
     }, []);
     useEffect(() => {
         fetch('/api/admin/me')
-            .then((res) => res.json())
+            .then((res) => {
+            // 첫 화면에서 세션이 이미 끝나 있으면 에러 응답을 계정 정보로 써서 "undefined님"이 보였음
+            if (!res.ok) {
+                setSessionExpired(true);
+                return null;
+            }
+            return res.json();
+        })
             .then((data) => {
+            if (!data)
+                return;
             setAdmin(data);
             if (data?.role !== 'master' && active === 'accounts') {
                 router.replace(`${ADMIN_PANEL_PATH}?tab=dashboard`);

@@ -481,7 +481,11 @@ export default function FaqClient() {
             type="text"
             placeholder="Search"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              // 결과 목록이 바뀌면 같은 번호의 다른 질문이 열려 있어서 닫음
+              setOpenIndex(null);
+            }}
             style={{
               flex: 1,
               minWidth: 0,

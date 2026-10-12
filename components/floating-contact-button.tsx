@@ -108,7 +108,7 @@ export default function FloatingContactButton() {
 
       <button
         onClick={() => setOpen((v) => !v)}
-        aria-label={open ? '문의 카드 닫기' : '문의 카드 열기'}
+        aria-label={open ? 'Close contact card' : 'Open contact card'}
         style={{
           width: 65,
           height: 65,

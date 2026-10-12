@@ -154,9 +154,11 @@ export async function DELETE(request: NextRequest) {
     if (!KEY_RE.test(key)) {
         return NextResponse.json({ error: 'Invalid key' }, { status: 400 });
     }
-    const indexParam = request.nextUrl.searchParams.get('index');
-    const index = indexParam !== null ? Number(indexParam) : -1;
     const current = await readImages(key);
+    // url로 지정하면 그 사진을 찾아서 지움 (어드민 화면은 url을 보냄), index는 예전 방식 호환용
+    const urlParam = request.nextUrl.searchParams.get('url');
+    const indexParam = request.nextUrl.searchParams.get('index');
+    const index = urlParam !== null ? current.indexOf(urlParam) : indexParam !== null ? Number(indexParam) : -1;
     if (!Number.isInteger(index) || index < 0 || index >= current.length) {
         return NextResponse.json({ error: 'Invalid index' }, { status: 400 });
     }

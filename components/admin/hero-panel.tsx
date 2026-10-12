@@ -39,8 +39,9 @@ export default function HeroPanel({ brand }: {
         const toUpload = Array.from(files).slice(0, remaining);
         setError(null);
         setUploading(true);
+        // 중간에 하나가 실패해도 앞에서 서버에 올라간 사진은 화면에 붙임 (예전엔 하나 실패하면 전부 안 보이다가 새로고침해야 보였음)
+        const uploaded: string[] = [];
         try {
-            const uploaded: string[] = [];
             for (const file of toUpload) {
                 const resized = await resizeImageFile(file);
                 const fd = new FormData();
@@ -60,12 +61,12 @@ export default function HeroPanel({ brand }: {
                     imageUrl: string;
                 }).imageUrl);
             }
-            setImages((prev) => [...prev, ...uploaded]);
         }
         catch (e) {
             setError(e instanceof Error ? e.message : 'Upload failed');
         }
         finally {
+            setImages((prev) => [...prev, ...uploaded]);
             setUploading(false);
         }
     }
@@ -94,12 +95,14 @@ export default function HeroPanel({ brand }: {
             return;
         setError(null);
         try {
-            const res = await fetch(`/api/images?key=${heroKey}&index=${index}`, {
+            // 순서 번호가 아니라 사진 주소로 지움, 다른 탭에서 순서가 바뀌었어도 보고 있는 그 사진이 지워지게
+            const url = images[index];
+            const res = await fetch(`/api/images?key=${heroKey}&url=${encodeURIComponent(url)}`, {
                 method: 'DELETE',
             });
             if (!res.ok)
                 throw new Error('Delete failed');
-            setImages((prev) => prev.filter((_, i) => i !== index));
+            setImages((prev) => prev.filter((u) => u !== url));
         }
         catch (e) {
             setError(e instanceof Error ? e.message : 'Delete failed');
