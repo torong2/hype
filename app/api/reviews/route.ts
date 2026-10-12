@@ -6,6 +6,7 @@ import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { badRequest } from '@/lib/api-errors';
 import { stripPassword } from '@/lib/review-queries';
 import { validateNewReview, validateGuestCredentials } from '@/lib/review-validation';
+import { ONBOARDING_REQUIRED, ONBOARDING_REQUIRED_MESSAGE } from '@/lib/onboarding';
 export async function POST(request: NextRequest) {
     const ip = getClientIp(request);
     // 로그인 없이도 작성할 수 있어서 IP당 10분에 5개로 제한
@@ -29,6 +30,11 @@ export async function POST(request: NextRequest) {
     let finalName: string;
     let hashedPassword: string | null = null;
     if (session?.user?.id) {
+        // 로그인 정보의 값은 오래됐을 수 있어서 DB 기준으로 확인
+        const me = await prisma.user.findUnique({ where: { id: session.user.id }, select: { isOnboarded: true } });
+        if (!me?.isOnboarded) {
+            return NextResponse.json({ error: ONBOARDING_REQUIRED_MESSAGE, code: ONBOARDING_REQUIRED }, { status: 403 });
+        }
         finalUserId = session.user.id;
         finalName = session.user.name ?? '';
     }
