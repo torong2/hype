@@ -9,6 +9,7 @@ import ProductSections from '../_components/product-sections';
 import HomeFooter from '../_components/home-footer';
 // Snap은 제주/서울 외에 경주/부산도 운영함
 const SNAP_REGIONS = ['Jeju', 'Seoul', 'Gyeongju', 'Busan'];
+export const metadata: import('next').Metadata = { title: 'Casual Photoshoot | HYPE SNAP' };
 export default async function CasualPage() {
     const regionResults = await Promise.all(
         SNAP_REGIONS.map((region) =>

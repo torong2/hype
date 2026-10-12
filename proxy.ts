@@ -9,6 +9,15 @@ import { ADMIN_LOGIN_PATH, ADMIN_PANEL_PATH } from '@/lib/admin-paths';
 
 const { auth } = NextAuth(authConfig);
 
+// app/api/auth 아래에 직접 만든 라우트들 (NextAuth가 처리하는 [...nextauth]가 아님)
+const CUSTOM_AUTH_ROUTES = new Set([
+  '/api/auth/signup',
+  '/api/auth/verify-code',
+  '/api/auth/resend-verification',
+  '/api/auth/forgot-password',
+  '/api/auth/reset-password',
+]);
+
 // 어드민 대시보드 실제 라우트는 app/gatekeeper-7f3k9/panel에 있음 (app/admin은 존재하지
 // 않으므로 /admin은 Next.js가 네이티브 404를 반환함 별도 차단 로직 불필요)
 async function verifyAdminPanel(request: NextRequest) {
@@ -81,8 +90,10 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // 세션 쿠키 기반 API 전체에 CSRF 방어: 상태 변경 요청은 Origin이 자기 자신인지 확인
-  // (/api/auth는 NextAuth가 자체 CSRF 토큰으로 별도 처리하므로 제외)
-  if (pathname.startsWith('/api') && !pathname.startsWith('/api/auth')) {
+  // NextAuth 자체 경로(/api/auth/signin, callback 등)는 자체 CSRF 토큰으로 처리해서 빼고,
+  // 같은 /api/auth 아래에 직접 만든 가입, 비밀번호 재설정 API는 검사함 (예전엔 /api/auth 전체를 빼서 같이 빠졌음)
+  const isNextAuthRoute = pathname.startsWith('/api/auth/') && !CUSTOM_AUTH_ROUTES.has(pathname);
+  if (pathname.startsWith('/api') && !isNextAuthRoute) {
     if (!isSameOriginRequest(request)) {
       return NextResponse.json({ message: 'Invalid origin' }, { status: 403 });
     }

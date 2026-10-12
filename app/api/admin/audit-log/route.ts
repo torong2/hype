@@ -12,6 +12,10 @@ function safeDecrypt(value: string): string | null {
         return null;
     }
 }
+// 화면에서 고르는 날짜(YYYY-MM-DD)는 한국 날짜라 한국 0시로 바꿈 (그냥 new Date()하면 UTC 0시 = 한국 오전 9시라 9시간이 어긋났음)
+function kstDate(value: string): Date {
+    return /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00+09:00`) : new Date(value);
+}
 // 조회 전용, 삭제 API는 일부러 안 만듦 변경 기록을 앱에서는 지울 수 없게
 export async function GET(request: NextRequest) {
     const adminId = await getAdminId(request);
@@ -30,9 +34,9 @@ export async function GET(request: NextRequest) {
         ...(recordId && { recordId }),
         ...((from || to) && {
             createdAt: {
-                ...(from && { gte: new Date(from) }),
+                ...(from && { gte: kstDate(from) }),
                 // to가 날짜만 오면 그날 0시까지만 잡혀서, 그날 끝까지 포함되게 다음날 0시 미만으로 조회
-                ...(to && { lt: new Date(new Date(to).getTime() + 24 * 60 * 60 * 1000) }),
+                ...(to && { lt: new Date(kstDate(to).getTime() + 24 * 60 * 60 * 1000) }),
             },
         }),
         ...(q && {

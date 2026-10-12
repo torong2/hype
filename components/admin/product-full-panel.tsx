@@ -416,10 +416,13 @@ function mapApiProductToForm(api: any): {
   directors: DirectorForm[];
 } {
   const firstDirector = api.directors[0]?.director;
+  // 저장할 때 섹션을 지역 + 카테고리로 만들기 때문에 불러올 때도 섹션 기준으로 읽음
+  // (첫 작가 값으로 읽으면 둘이 어긋난 데이터에서 저장 한 번에 상품이 다른 섹션으로 옮겨감)
+  const sectionMatch = /^(Photographers|Casual Photoshoot) in (\S+)$/.exec(api.section ?? '');
   return {
     title: api.title ?? '',
-    region: firstDirector?.location || 'Seoul',
-    category: firstDirector?.category || 'wedding',
+    region: sectionMatch?.[2] || firstDirector?.location || 'Seoul',
+    category: sectionMatch ? (sectionMatch[1] === 'Casual Photoshoot' ? 'snap' : 'wedding') : firstDirector?.category || 'wedding',
     thumbnail: api.imageUrl ? { url: api.imageUrl, thumbUrl: null } : null,
     directors: api.directors.map(({ director }: any) => {
       return {
