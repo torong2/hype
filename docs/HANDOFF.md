@@ -1,6 +1,6 @@
 ## 1. 인계 범위
 
-- 소스 코드 전체 (`node_modules`, `.next` 제외)
+- 소스 코드 전체 (`node_modules`, `.next`, `.git`, `.env` 제외). `.env`는 서버 `/root/hypepig/.env`에 있습니다
 - 운영 서버 1대와 그 위의 DB, 배포 설정
 - 이미지 저장소(Cloudflare R2), 도메인, 외부 서비스 계정 (2장)
 
@@ -13,9 +13,9 @@
 | iwinv              | 운영 서버(VPS)                                        | 서버 SSH 키, root 접속 정보 전달                   |
 | GitHub             | 소스 저장소, 배포(Actions)                            | 새 저장소에 코드 올리고 Actions secrets 등록 (5장) |
 | Cloudflare         | DNS, CDN, R2 이미지 저장소, 캐시 규칙                 | 계정 또는 멤버 권한 이전                           |
-| 도메인 등록업체    | hypewedding.kr                                        | [작성]                                             |
-| Google Cloud | 구글 로그인(OAuth 클라이언트), GA4 조회용 서비스 계정 | 프로젝트 권한 이전 |
-| Google Analytics 4 | 방문자 통계 | **인계자 개인 계정.** 인수자가 새 속성을 만들고 `app/layout.tsx`의 측정 ID와 `.env`의 `GA_*`를 교체 |
+| hosting.kr (메가존) | hypewedding.kr 도메인 구매, 연장 (만료 2028-07-05). 네임서버는 Cloudflare로 넘겨서 DNS는 Cloudflare에서 관리 | 클라이언트 소유 |
+| Google Cloud | 구글 로그인(OAuth 클라이언트), GA4 조회용 서비스 계정. 프로젝트 `hpyewedding` | **인계자 개인 계정.** 인계자가 프로젝트 IAM에 인수자를 소유자로 추가하고 빠짐. 코드, `.env`는 그대로. 넘겨받은 뒤 OAuth 동의 화면(브랜딩)의 지원 이메일, 개발자 연락처를 인수자 메일로 바꾸세요 (구글 로그인 화면에 보이는 메일) |
+| Google Analytics 4 | 방문자 통계 | **인계자 개인 계정.** 인계자가 GA 관리 → 계정 액세스 관리에 인수자를 관리자로 추가하고 빠짐. 측정 ID, `.env`는 그대로 |
 | Resend | 인증 코드, 비밀번호 재설정 메일 | **인계자 개인 계정.** 인수자가 새 계정을 만들고 hypewedding.kr 발신 도메인 DNS 인증 후 `.env`의 `RESEND_API_KEY` 교체. 교체 전까지 회원가입 메일이 안 나갈 수 있으니 순서 주의 |
 | Google 폼 | 문의 접수 (응답이 폼 주인 계정으로 감) | 클라이언트 소유 |
 | WhatsApp, WeChat, LINE, 인스타그램, 연락 이메일 | 손님 상담 채널 | 클라이언트 소유 |
@@ -135,6 +135,28 @@ npm run seed                         # 어드민 계정, 매거진 관리 회원
 - `scripts/`, 최상위 `*.md`만 바뀐 push는 배포하지 않습니다
 - GitHub Actions secrets: `HOST`(서버 주소), `USERNAME`(SSH 사용자), `HYPE`(SSH 개인키)
 
+### 새 GitHub 저장소로 옮기기 (인계 후 처음 한 번)
+
+서버는 배포 때 `/root/hypepig`의 `origin`에서 코드를 받습니다. 저장소를 새로 만들면 서버도 새 저장소를 보게 바꿔야 자동 배포가 됩니다.
+
+1. 받은 소스를 새 저장소에 올립니다
+2. 서버에서 새 저장소를 읽을 키를 만들고, 공개키를 새 저장소의 Settings → Deploy keys에 등록합니다 (읽기 전용)
+   ```bash
+   ssh-keygen -t ed25519 -f ~/.ssh/github_deploy_key -N ""   # 기존 파일을 덮어씀
+   cat ~/.ssh/github_deploy_key.pub
+   ```
+   서버 `~/.ssh/config`에 github.com은 이 키를 쓰도록 이미 설정돼 있습니다
+3. 서버 소스 폴더를 새 저장소에 맞춥니다
+   ```bash
+   cd /root/hypepig
+   rm -rf .git && git init -b main
+   git remote add origin git@github.com:<새 계정>/<새 저장소>.git
+   git fetch origin && git reset --hard origin/main
+   ```
+   `.env`는 git에 없는 파일이라 그대로 남습니다
+4. GitHub Actions가 서버에 접속할 키를 만들어 공개키는 서버 `/root/.ssh/authorized_keys`에, 개인키는 새 저장소 secrets `HYPE`에 넣고 `HOST`, `USERNAME`(root)도 등록합니다
+5. 아무 변경이나 `main`에 push해서 Actions 배포가 성공하는지 확인합니다
+
 ### 손으로 배포
 
 ```bash
@@ -248,6 +270,7 @@ bash /root/hypepig/deploy/maintenance-off.sh     # 끄기
 | 매거진 관리 회원 | `User` 테이블, role = master | 일반 회원 로그인        | 매거진 작성, 리뷰 추천 지정, 리뷰와 댓글 관리      |
 
 - 두 종류 모두 `npm run seed`로 만들고 비밀번호는 `.env`에서 읽습니다
+- `DEV_PASSWORD`, `MAGAZINE_DEV_PASSWORD`로 만든 dev 계정은 개발자용 계정이라 인수자가 그대로 씁니다. 받은 뒤 비밀번호를 바꾸세요 (어드민은 내 계정 메뉴, 매거진 회원은 비밀번호 재설정). seed를 다시 돌리면 매거진 회원 비밀번호는 `.env` 값으로 돌아가니 `.env`도 같이 바꾸세요 (어드민 계정은 이미 있으면 건드리지 않음)
 - 변경 기록이 있는 어드민 계정은 삭제할 수 없고 비활성화만 됩니다. 비활성화하면 로그인 중이어도 바로 막힙니다
 - 비밀번호를 바꿔도 다른 기기의 기존 로그인은 유지됩니다. 의심되는 계정은 비활성화하세요
 - 감사 기록(Audit Log): 상품 등록, 수정, 삭제, 회원 목록 열람과 엑셀 다운로드, 어드민 계정 생성, 활성/비활성, 비밀번호 변경을 남깁니다. 앱에서는 지울 수 없습니다. DB를 직접 고쳤다면 감사 기록에도 한 줄 남겨 두는 걸 권합니다
