@@ -39,7 +39,7 @@ export default function HeroPanel({ brand }: {
         const toUpload = Array.from(files).slice(0, remaining);
         setError(null);
         setUploading(true);
-        // 중간에 하나가 실패해도 앞에서 서버에 올라간 사진은 화면에 붙임 (예전엔 하나 실패하면 전부 안 보이다가 새로고침해야 보였음)
+        // 중간에 하나가 실패해도 앞에서 서버에 올라간 사진은 화면에 붙임 (안 그러면 하나만 실패해도 새로고침 전까지 전부 안 보임)
         const uploaded: string[] = [];
         try {
             for (const file of toUpload) {

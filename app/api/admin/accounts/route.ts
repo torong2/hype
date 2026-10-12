@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
         !loginId.trim() || !name.trim() || !phone.trim() || !password) {
         return NextResponse.json({ message: 'Missing required fields' }, { status: 400 });
     }
-    // 화면은 master/manager만 보내지만 서버가 아무 문자열이나 받고 있었음
+    // 화면은 master/manager만 보내지만 서버에서도 한 번 더 확인함
     if (role !== 'master' && role !== 'manager') {
         return NextResponse.json({ message: 'role must be master or manager' }, { status: 400 });
     }

@@ -5,7 +5,7 @@ import { getAdminId } from '@/lib/admin-auth';
 // searchParams를 읽어서 원래 dynamic이긴 한데, 어드민에서 상세 이미지를 올린 직후에도
 // 캐시된 이전 응답이 보이는 문제가 있어서 명시적으로 캐시를 막음
 export const dynamic = 'force-dynamic';
-// 어드민 상품 폼에서만 씀 (공개 페이지는 서버에서 DB를 직접 읽음), 예전엔 로그인 없이 전체 상품을 내려줬음
+// 어드민 상품 폼에서만 씀 (공개 페이지는 서버에서 DB를 직접 읽음)
 export async function GET(request: NextRequest) {
     if (!(await getAdminId(request))) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

@@ -96,7 +96,7 @@ export async function POST(req: NextRequest) {
       );
     }
   }
-  // middleName은 선택 항목이라 위 필수 목록에 없어서, 문자열이 아니면 아래 trim()에서 500이 났음
+  // middleName은 선택 항목이라 위 필수 목록에 없어서, 문자열이 아니면 아래 trim()에서 에러가 나서 따로 확인함
   if (
     middleName !== undefined &&
     middleName !== null &&

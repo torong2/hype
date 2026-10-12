@@ -92,7 +92,7 @@ const TiptapEditor = forwardRef<TiptapEditorHandle, {
     content: string;
     onChange: (html: string) => void;
     onImagesChange?: (urls: string[]) => void;
-    // 본문 이미지 업로드 중인지 바깥(글쓰기 폼)에 알림, 업로드 중에 저장하면 이미지가 빠진 채 저장됐음
+    // 본문 이미지 업로드 중인지 바깥(글쓰기 폼)에 알림, 업로드 중에 저장하면 이미지가 빠진 채 저장되기 때문
     onUploadingChange?: (uploading: boolean) => void;
 }>(function TiptapEditor({ content, onChange, onImagesChange, onUploadingChange }, ref) {
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -229,8 +229,8 @@ const TiptapEditor = forwardRef<TiptapEditorHandle, {
                     errors.push(`${file.name}: ${error}`);
             }
             // editor.chain().setImage(...) 를 이미지마다 반복 호출하면 두 번째 호출부터
-            // 방금 넣은 이미지 노드(선택 상태)를 대체해버려서 마지막 한 장만 남는 문제가 있었음.
-            // 전체 이미지를 HTML 문자열로 만들어 한 번에 insertContent 하는 방식으로 우회.
+            // 방금 넣은 이미지 노드(선택 상태)를 대체해버려서 마지막 한 장만 남음
+            // 전체 이미지를 HTML 문자열로 만들어 한 번에 insertContent 하는 방식으로 우회
             // 문서가 비어있는 상태에서 첫 이미지를 넣으면, 커서가 있던 첫 빈 문단이 흡수돼서
             // 최상단에 타이핑할 빈 자리가 없어짐 이 경우엔 앞에 빈 문단을 하나 더 끼워줌.
             const isEmptyDoc = editor.isEmpty;

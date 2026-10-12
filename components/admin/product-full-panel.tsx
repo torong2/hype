@@ -595,7 +595,7 @@ export default function ProductFullPanel({
           body: JSON.stringify({ order: a.order }),
         }),
       ]);
-      // 예전엔 응답을 안 봐서 실패해도 화면에 아무 표시가 없었음, 목록은 실제 저장된 순서로 다시 불러옴
+      // 하나라도 실패하면 안내를 띄우고, 목록은 실제 저장된 순서로 다시 불러옴
       if (results.some((r) => !r.ok)) {
         setError('순서 변경에 실패했습니다. 목록을 새로 불러왔으니 확인 후 다시 시도해주세요.');
       }
@@ -718,7 +718,7 @@ export default function ProductFullPanel({
       Math.max(0, prev === index ? 0 : prev > index ? prev - 1 : prev),
     );
     // 작가별로 보고 있던 패키지 번호도 작가 순서에 맞춰 당김 (안 당기면 다른 작가의 패키지를 가리켜서
-    // 패키지 추가 때 엉뚱한 패키지가 복사됐음)
+    // 패키지 추가 때 엉뚱한 패키지가 복사됨)
     setActivePackage((prev) => {
       const next: Record<number, number> = {};
       for (const [k, v] of Object.entries(prev)) {
@@ -845,7 +845,7 @@ export default function ProductFullPanel({
         }),
       );
       // 업로드가 끝났을 때는 시작할 때의 작가/패키지 위치가 아니라 슬롯 id로 찾음
-      // 업로드 중에 패키지를 옮기거나 지우면 위치가 바뀌어서, 예전엔 자리를 못 찾고 "업로드 중"에서 멈췄음
+      // 업로드 중에 패키지를 옮기거나 지우면 위치가 바뀌어서, 위치로 찾으면 자리를 못 찾고 "업로드 중"에서 멈춤
       try {
         const result = await uploadImage(file);
         setDirectors((prev) =>
@@ -981,7 +981,7 @@ export default function ProductFullPanel({
           return;
         }
         // 가격이 비거나 숫자가 아니면 0으로 저장되고, 상세 페이지는 0원 가격을 숨김
-        // 2026-10-06 단일가격 체크를 풀면서 가격 칸이 비워진 채 저장돼 Muhwagwa Package A 가격이 6일간 안 보였음
+        // 단일가격 체크를 풀면 가격 칸이 비워지니까 저장 전에 꼭 확인함
         const priceFields = p.isSinglePrice ? [p.priceSingle] : [p.priceSNS, p.priceNoSNS];
         if (priceFields.some((v) => !/^\d+$/.test(v.trim()) || Number(v) <= 0)) {
           setError(`"${pkgName}"의 가격이 비어 있거나 숫자가 아닙니다. 가격을 입력해주세요.`);
@@ -2761,7 +2761,7 @@ const addBtnStyle: React.CSSProperties = {
   cursor: 'pointer',
 };
 
-// 값이 비어 있으면 단위도 붙이지 않음 (예전엔 빈칸이 "hours"로 저장됐음)
+// 값이 비어 있으면 단위도 붙이지 않음 (안 그러면 빈칸이 "hours"로 저장됨)
 function joinValueUnit(value: string, unit: string): string {
   const v = value.trim();
   return v ? [v, unit.trim()].filter(Boolean).join(' ') : '';

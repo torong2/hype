@@ -51,7 +51,7 @@ export default function MagazineWriteForm({
   const [contentImages, setContentImages] = useState<string[]>([]);
   const [editorUploading, setEditorUploading] = useState(false);
   // 새 글을 한 번 만들고 나면 그 id를 기억해서, 이후 저장(커버 업로드 실패 후 재시도 등)은 새로 만들지 않고 수정함
-  // 예전엔 글 생성 뒤 오류가 나면 다시 저장할 때 같은 글이 하나 더 생겼음
+  // 이렇게 안 하면 글 생성 뒤 오류가 났을 때 다시 저장하면 같은 글이 하나 더 생김
   const [savedId, setSavedId] = useState<number | undefined>(undefined);
   const [errors, setErrors] = useState<{ title?: boolean; content?: boolean }>(
     {},

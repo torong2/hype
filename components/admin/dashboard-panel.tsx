@@ -104,7 +104,7 @@ export default function DashboardPanel({ onNavigation, isMobile, }: {
             .finally(() => setSearching(false));
     }
     useEffect(() => {
-        // 실패하면 state가 계속 비어서 "Loading..."만 보이던 문제가 있어서 실패 안내로 바꿈
+        // 실패하면 state가 비어서 "Loading..."만 계속 보이니까 실패 안내를 띄움
         fetch('/api/admin/stats')
             .then((res) => (res.ok ? res.json() : Promise.reject()))
             .then((data) => setState(data))

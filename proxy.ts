@@ -91,7 +91,7 @@ export async function proxy(request: NextRequest) {
 
   // 세션 쿠키 기반 API 전체에 CSRF 방어: 상태 변경 요청은 Origin이 자기 자신인지 확인
   // NextAuth 자체 경로(/api/auth/signin, callback 등)는 자체 CSRF 토큰으로 처리해서 빼고,
-  // 같은 /api/auth 아래에 직접 만든 가입, 비밀번호 재설정 API는 검사함 (예전엔 /api/auth 전체를 빼서 같이 빠졌음)
+  // 같은 /api/auth 아래에 직접 만든 가입, 비밀번호 재설정 API는 검사함 (/api/auth 전체를 빼면 이 API들도 같이 빠짐)
   const isNextAuthRoute = pathname.startsWith('/api/auth/') && !CUSTOM_AUTH_ROUTES.has(pathname);
   if (pathname.startsWith('/api') && !isNextAuthRoute) {
     if (!isSameOriginRequest(request)) {

@@ -230,7 +230,7 @@ function HeaderInner({ brand = 'hype-wedding' }: {
         }
     }, [searchParams]);
     // 모바일 메뉴를 클릭 즉시 닫으면 새 페이지가 뜨기 전에 이전 화면이 잠깐 보여서,
-    // 주소가 실제로 바뀐 뒤에 닫음 (쿼리만 바뀌는 이동도 포함, 예전엔 pathname만 봐서 ?section 이동 때 안 닫혔음)
+    // 주소가 실제로 바뀐 뒤에 닫음 (쿼리만 바뀌는 이동도 포함, pathname만 보면 ?section 이동 때 안 닫힘)
     const queryKey = searchParams.toString();
     useEffect(() => {
         setMenuOpen(false);
@@ -601,7 +601,7 @@ function HeaderInner({ brand = 'hype-wedding' }: {
       {loginOpen && (<LoginModal onClose={() => {
                 setLoginOpen(false);
                 // 자동으로 창을 연 auth=1만 지우고 ?brand, ?section 같은 나머지 쿼리는 유지
-                // (예전엔 pathname으로만 바꿔서 쿼리가 다 지워지고 Snap 페이지가 Wedding으로 바뀌었음)
+                // (pathname으로만 바꾸면 쿼리가 다 지워져서 Snap 페이지가 Wedding으로 바뀜)
                 // scroll: false가 없으면 창을 닫을 때마다 페이지 맨 위로 이동함
                 const params = new URLSearchParams(searchParams.toString());
                 params.delete('auth');

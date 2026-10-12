@@ -92,8 +92,8 @@ export default function ReviewFeatured() {
     );
     const succeededIds = results.filter((r) => r.ok).map((r) => r.id);
     const failedCount = results.length - succeededIds.length;
-    // 해제한 리뷰는 공용 목록에서 바로 뺌 (예전엔 이 컴포넌트에 따로 숨김 목록을 들고 있어서,
-    // 같은 리뷰를 다시 추천해도 숨김 목록에 남아 새로고침 전까지 안 보였음)
+    // 해제한 리뷰는 공용 목록에서 바로 뺌 (이 컴포넌트에 따로 숨김 목록을 두면
+    // 같은 리뷰를 다시 추천해도 숨김 목록에 남아 새로고침 전까지 안 보임)
     applyOptimisticFeatured([], succeededIds);
     refreshFeatured();
     if (failedCount > 0) {

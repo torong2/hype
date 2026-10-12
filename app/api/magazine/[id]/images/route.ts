@@ -5,7 +5,7 @@ import { auth } from '@/auth';
 import { isMagazineMaster } from '@/lib/magazine-auth';
 import { validateAndCompressImage, ImageProcessingError as ImageValidationError } from '@/lib/validate-image';
 import { checkRateLimit } from '@/lib/rate-limit';
-// 예전엔 /editorial/[id]/images에 있어서 미들웨어(/api/:path*)의 Origin 검사를 안 거쳤음, /api 아래로 옮김
+// 미들웨어(/api/:path*)의 Origin 검사를 거치도록 /api 아래에 둠
 const R2_PUBLIC_BASE_URL = process.env.R2_PUBLIC_BASE_URL ?? '';
 function parseId(id: string): number | null {
     const n = Number(id);

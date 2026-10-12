@@ -1,5 +1,5 @@
 // 같은 addon 이름인데 패키지마다 가격/설명이 다른 경우를 variant로 묶는 로직
-// (프로덕션 마이그레이션 때 "같은 이름 = 같은 addon"이라고 잘못 가정했던 버그를 고친 로직)
+// (이름만 같다고 같은 addon으로 묶으면 패키지별 가격, 설명이 섞임)
 export type AddonLinkRow = {
   packageId: number;
   addonId: number;
