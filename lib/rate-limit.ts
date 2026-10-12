@@ -39,7 +39,8 @@ export function peekRateLimitLocked(key: string, limit: number): boolean {
         return false;
     return entry.count >= limit;
 }
-// nginx가 X-Real-IP를 접속한 실제 주소($remote_addr)로 덮어써서 넘겨주므로 이 값을 먼저 씀
+// nginx가 Cloudflare의 CF-Connecting-IP에서 손님 실제 IP를 $remote_addr로 복원한 뒤(deploy/nginx/cloudflare-realip.conf)
+// X-Real-IP로 넘겨줌, 이 설정이 없으면 Cloudflare 서버 IP가 들어와서 여러 손님이 한 IP로 묶여 셈
 export function getClientIp(request: Request): string {
     return (request.headers.get('x-real-ip') ??
         request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
