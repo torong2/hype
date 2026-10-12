@@ -1,35 +1,25 @@
-# hypewedding.kr 인수인계서
-
-| 항목 | 내용 |
-|---|---|
-| 서비스 | HYPE WEDDING / HYPE SNAP (해외 커플 대상 한국 웨딩, 스냅 촬영 예약 사이트) |
-| 주소 | https://hypewedding.kr |
-| 인계일 | [작성] |
-| 인계자 | [이름 / 연락처] |
-| 인수자 | [이름 / 연락처] |
-
----
-
 ## 1. 인계 범위
 
 - 소스 코드 전체 (`node_modules`, `.next` 제외)
 - 운영 서버 1대와 그 위의 DB, 배포 설정
 - 이미지 저장소(Cloudflare R2), 도메인, 외부 서비스 계정 (2장)
-- 환경변수 값(`.env`)은 이 문서에 없고 별도로 전달합니다
 
 ## 2. 계정과 접근 권한
 
-비밀번호, 키는 이 문서에 적지 않고 따로 전달합니다. 인계 후 인수자 명의로 바꾸거나 권한을 넘겨받아야 하는 목록입니다.
+비밀번호, 키는 이 문서에 적지 않습니다. 서비스 키는 서버 `/root/hypepig/.env`에 있습니다. 아래는 인계 후 인수자 명의로 바꾸거나 권한을 넘겨받아야 하는 목록입니다.
 
-| 서비스 | 용도 | 인계 방법 |
-|---|---|---|
-| iwinv | 운영 서버(VPS) | 서버 SSH 키, root 접속 정보 전달 |
-| GitHub | 소스 저장소, 배포(Actions) | 새 저장소에 코드 올리고 Actions secrets 등록 (5장) |
-| Cloudflare | DNS, CDN, R2 이미지 저장소, 캐시 규칙 | 계정 또는 멤버 권한 이전 |
-| 도메인 등록업체 | hypewedding.kr | [작성] |
+| 서비스             | 용도                                                  | 인계 방법                                          |
+| ------------------ | ----------------------------------------------------- | -------------------------------------------------- |
+| iwinv              | 운영 서버(VPS)                                        | 서버 SSH 키, root 접속 정보 전달                   |
+| GitHub             | 소스 저장소, 배포(Actions)                            | 새 저장소에 코드 올리고 Actions secrets 등록 (5장) |
+| Cloudflare         | DNS, CDN, R2 이미지 저장소, 캐시 규칙                 | 계정 또는 멤버 권한 이전                           |
+| 도메인 등록업체    | hypewedding.kr                                        | [작성]                                             |
 | Google Cloud | 구글 로그인(OAuth 클라이언트), GA4 조회용 서비스 계정 | 프로젝트 권한 이전 |
-| Google Analytics 4 | 방문자 통계 | 속성 관리자 권한 이전 |
-| Resend | 인증 코드, 비밀번호 재설정 메일 | 계정 이전, 발신 도메인 확인 |
+| Google Analytics 4 | 방문자 통계 | **인계자 개인 계정.** 인수자가 새 속성을 만들고 `app/layout.tsx`의 측정 ID와 `.env`의 `GA_*`를 교체 |
+| Resend | 인증 코드, 비밀번호 재설정 메일 | **인계자 개인 계정.** 인수자가 새 계정을 만들고 hypewedding.kr 발신 도메인 DNS 인증 후 `.env`의 `RESEND_API_KEY` 교체. 교체 전까지 회원가입 메일이 안 나갈 수 있으니 순서 주의 |
+| Google 폼 | 문의 접수 (응답이 폼 주인 계정으로 감) | 클라이언트 소유 |
+| WhatsApp, WeChat, LINE, 인스타그램, 연락 이메일 | 손님 상담 채널 | 클라이언트 소유 |
+| Google Search Console | 검색 노출 관리 (`public/googlecdeaccd19f31ca00.html`이 소유 확인 파일) | 클라이언트 소유 |
 | 사이트 어드민 | 상품, 히어로 이미지, 회원 관리 | 7장 계정 표 참고 |
 
 ## 3. 시스템 구성
@@ -45,29 +35,38 @@ Cloudflare (DNS, CDN)
    └── photo.hypewedding.kr ───▶ Cloudflare R2 (상품, 리뷰, 매거진 이미지)
 ```
 
-| 항목 | 내용 |
-|---|---|
-| 서버 | iwinv VPS, Ubuntu 22.04, 2코어, 메모리 2GB, 디스크 49GB |
-| 런타임 | Node.js 20 (서버), nginx 1.18, PM2 7, PostgreSQL 14 |
-| 앱 | Next.js 15 (App Router, standalone 빌드), Prisma 7, NextAuth v5(베타) |
-| 메일 | Resend |
-| 통계 | GA4 (어드민 대시보드에서 GA Data API로 조회) |
+| 항목   | 내용                                                                  |
+| ------ | --------------------------------------------------------------------- |
+| 서버   | iwinv VPS, Ubuntu 22.04, 2코어, 메모리 2GB, 디스크 49GB               |
+| 런타임 | Node.js 20 (서버), nginx 1.18, PM2 7, PostgreSQL 14                   |
+| 앱     | Next.js 15 (App Router, standalone 빌드), Prisma 7, NextAuth v5(베타) |
+| 메일   | Resend                                                                |
+| 통계   | GA4 (어드민 대시보드에서 GA Data API로 조회)                          |
 
 **서버 디렉터리**
 
-| 경로 | 내용 |
-|---|---|
-| `/root/hypepig` | 소스(git), 빌드하는 곳, `.env` |
+| 경로                 | 내용                                  |
+| -------------------- | ------------------------------------- |
+| `/root/hypepig`      | 소스(git), 빌드하는 곳, `.env`        |
 | `/root/hypepig-live` | 실제 실행 중인 앱 (PM2가 여기서 실행) |
-| `/root/hypepig-prev` | 직전 배포 버전 (되돌리기용) |
-| `/root/db-backups` | 매일 자동 DB 백업 (30일 보관) |
-| `/root/backups` | 손으로 뜬 DB 백업 |
-| `/var/www/hypepig` | 점검 페이지와 점검 모드 표시 파일 |
+| `/root/hypepig-prev` | 직전 배포 버전 (되돌리기용)           |
+| `/root/db-backups`   | 매일 자동 DB 백업 (30일 보관)         |
+| `/root/backups`      | 손으로 뜬 DB 백업                     |
+| `/var/www/hypepig`   | 점검 페이지와 점검 모드 표시 파일     |
 
 - 앱 포트(3000)는 외부에서 직접 접속이 막혀 있고 nginx를 거쳐야 합니다
+- 방화벽(ufw)은 SSH, 80, 443만 열려 있고, SSH는 키로만 로그인됩니다 (비밀번호 로그인 꺼짐). 서버 처음 만들 때 쓴 설정은 `deploy/server-init-script.sh` (fail2ban, ufw, 자동 보안 업데이트)
+- nginx 설정은 `deploy/nginx/`에 서버와 같은 내용으로 있습니다. 서버에서 바꾸면 레포 파일도 같이 고치세요
+  - `hypewedding.kr.conf` → 서버 `/etc/nginx/sites-available/hypewedding.kr` (업로드 한도 50MB, 점검 모드)
+  - `cloudflare-realip.conf` → 서버 `/etc/nginx/conf.d/` (Cloudflare 뒤의 손님 실제 IP 복원. 없으면 IP별 시도 제한이 Cloudflare 서버 IP 기준으로 걸림. Cloudflare IP 목록이 바뀌면 갱신)
+  - 바꾼 뒤에는 `nginx -t`로 검사하고 `systemctl reload nginx`
+- SSL 인증서는 Cloudflare Origin 인증서(`/etc/nginx/ssl/`)라 2041년까지 갱신할 필요가 없습니다. Cloudflare SSL 모드가 Full 또는 Full(strict)이어야 합니다
+- 서버가 재부팅돼도 nginx, PostgreSQL, PM2(앱)는 자동으로 다시 켜집니다
 - PM2 프로세스는 1개입니다. 로그인 시도 횟수 제한을 메모리에 두고 있어서 프로세스를 늘리면 `lib/rate-limit.ts`를 Redis 같은 공유 저장소로 바꿔야 합니다
 
 ## 4. 개발 환경
+
+Node.js 20 이상, PostgreSQL이 필요합니다.
 
 ```bash
 npm install
@@ -78,22 +77,36 @@ npm run lint       # eslint
 npm run seed       # 어드민 계정과 매거진 관리 회원 생성
 ```
 
-**환경변수 (`.env`, 값은 별도 전달)**
+**로컬 DB 준비 (처음 한 번)**
 
-| 변수 | 용도 |
-|---|---|
-| `DATABASE_URL` | PostgreSQL 접속 |
-| `AUTH_SECRET`, `AUTH_URL`, `AUTH_TRUST_HOST` | 회원 로그인(NextAuth) |
-| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | 구글 로그인 |
-| `ADMIN_JWT_SECRET` | 어드민 로그인 토큰 서명 |
-| `ENCRYPTION_KEY` | 회원, 어드민 개인정보 암호화. **값이 바뀌면 기존 데이터를 못 읽습니다** |
-| `NEXT_PUBLIC_SITE_URL` | 메일 링크, sitemap 주소 |
-| `RESEND_API_KEY`, `RESEND_FROM_EMAIL` | 메일 발송. 키가 없으면 보내지 않고 로그만 남김 (인증 코드는 DB `EmailVerification`에서 확인 가능) |
-| `R2_ACCOUNT_ID`, `R2_BUCKET_NAME`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_BASE_URL` | 이미지 업로드, 삭제 |
-| `R2_BACKUP_BUCKET`, `R2_BACKUP_ENDPOINT`, `R2_BACKUP_ACCESS_KEY_ID`, `R2_BACKUP_SECRET_ACCESS_KEY` | DB 백업 보관용 별도 버킷 |
-| `GA_PROPERTY_ID`, `GA_CLIENT_EMAIL`, `GA_PRIVATE_KEY` | 대시보드 방문자 통계 |
-| `DEV_PASSWORD`, `MINJU_PASSWORD`, `MORGAN_PASSWORD` | seed가 만드는 어드민 계정 비밀번호 |
-| `MAGAZINE_DEV_PASSWORD`, `MAGAZINE_MINJU_PASSWORD`, `MAGAZINE_MORGAN_PASSWORD` | seed가 만드는 매거진 관리 회원 비밀번호 |
+```bash
+createdb hypewedding                 # 로컬 PostgreSQL에 빈 DB 생성
+# .env의 DATABASE_URL을 로컬 DB로 지정한 뒤
+npx prisma migrate deploy            # 테이블 생성
+npm run seed                         # 어드민 계정, 매거진 관리 회원 생성
+```
+
+- 상품, 리뷰 같은 실제 데이터가 필요하면 운영 백업 파일을 빈 DB에 넣으면 됩니다 (6장 복구 방법과 같음). 회원 개인정보가 들어 있으니 개인 컴퓨터에 오래 두지 마세요
+- 운영 DB가 PostgreSQL 14라서 운영 백업을 받을 때는 로컬 `pg_dump`도 14 이상이어야 합니다
+
+**환경변수 (`.env`)**
+
+운영 값은 서버 `/root/hypepig/.env`에 있습니다. 로컬 개발용은 이걸 복사해서 `DATABASE_URL`만 로컬 DB로 바꿔 쓰면 됩니다.
+
+| 변수                                                                                                               | 용도                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                                                                                     | PostgreSQL 접속                                                                                   |
+| `AUTH_SECRET`, `AUTH_URL`, `AUTH_TRUST_HOST`                                                                       | 회원 로그인(NextAuth)                                                                             |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`                                                                             | 구글 로그인                                                                                       |
+| `ADMIN_JWT_SECRET`                                                                                                 | 어드민 로그인 토큰 서명                                                                           |
+| `ENCRYPTION_KEY`                                                                                                   | 회원, 어드민 개인정보 암호화. **값이 바뀌면 기존 데이터를 못 읽습니다**                           |
+| `NEXT_PUBLIC_SITE_URL`                                                                                             | 메일 링크, sitemap 주소                                                                           |
+| `RESEND_API_KEY`, `RESEND_FROM_EMAIL`                                                                              | 메일 발송. 키가 없으면 보내지 않고 로그만 남김 (인증 코드는 DB `EmailVerification`에서 확인 가능) |
+| `R2_ACCOUNT_ID`, `R2_BUCKET_NAME`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_BASE_URL` | 이미지 업로드, 삭제                                                                               |
+| `R2_BACKUP_BUCKET`, `R2_BACKUP_ENDPOINT`, `R2_BACKUP_ACCESS_KEY_ID`, `R2_BACKUP_SECRET_ACCESS_KEY`                 | DB 백업 보관용 별도 버킷                                                                          |
+| `GA_PROPERTY_ID`, `GA_CLIENT_EMAIL`, `GA_PRIVATE_KEY`                                                              | 대시보드 방문자 통계                                                                              |
+| `DEV_PASSWORD`, `MINJU_PASSWORD`, `MORGAN_PASSWORD`                                                                | seed가 만드는 어드민 계정 비밀번호                                                                |
+| `MAGAZINE_DEV_PASSWORD`, `MAGAZINE_MINJU_PASSWORD`, `MAGAZINE_MORGAN_PASSWORD`                                     | seed가 만드는 매거진 관리 회원 비밀번호                                                           |
 
 **주의**
 
@@ -101,6 +114,7 @@ npm run seed       # 어드민 계정과 매거진 관리 회원 생성
 - 로컬에 실제 Resend 키를 넣으면 테스트 메일이 실제로 나갑니다
 - `.env` 값에 공백, 특수문자가 있으면 따옴표로 감싸세요. 스크립트에서는 `node --env-file=.env`로 읽는 게 안전합니다
 - 스키마를 바꾼 뒤에는 개발 서버를 완전히 다시 켜야(`npm run dev`) 새 Prisma Client를 씁니다
+- 로컬에서 구글 로그인을 테스트하려면 Google Cloud OAuth 클라이언트의 승인된 리디렉션 URI에 `http://localhost:3000/api/auth/callback/google`이 있어야 합니다
 
 ## 5. 배포와 되돌리기
 
@@ -147,12 +161,12 @@ pm2 restart hypepig
 
 크론은 레포에 기록이 남지 않으니 서버에서 `crontab -l`로 확인하세요.
 
-| 주기 | 작업 | 설명 |
-|---|---|---|
-| 매일 04:00 | `deploy/db-backup.sh` | DB 전체 백업 → `/root/db-backups` (30일 보관) + R2 백업 버킷 업로드 |
-| 1분마다 | `deploy/maintenance-auto-off.sh` | 시간을 정해서 켠 점검 모드를 시간이 되면 끔 |
-| 매시 정각 | `scripts/cleanup-incomplete-signups.ts` | 온보딩을 안 끝낸 구글 가입 회원을 1시간 뒤 삭제 |
-| 매시 정각 | `scripts/cleanup-expired-tokens.ts` | 만료된 인증 코드, 재설정 토큰 삭제 |
+| 주기       | 작업                                    | 설명                                                                |
+| ---------- | --------------------------------------- | ------------------------------------------------------------------- |
+| 매일 04:00 | `deploy/db-backup.sh`                   | DB 전체 백업 → `/root/db-backups` (30일 보관) + R2 백업 버킷 업로드 |
+| 1분마다    | `deploy/maintenance-auto-off.sh`        | 시간을 정해서 켠 점검 모드를 시간이 되면 끔                         |
+| 매시 정각  | `scripts/cleanup-incomplete-signups.ts` | 온보딩을 안 끝낸 구글 가입 회원을 1시간 뒤 삭제                     |
+| 매시 정각  | `scripts/cleanup-expired-tokens.ts`     | 만료된 인증 코드, 재설정 토큰 삭제                                  |
 
 ### DB 백업과 복구
 
@@ -179,41 +193,41 @@ bash /root/hypepig/deploy/maintenance-off.sh     # 끄기
 
 ### 로그 위치
 
-| 로그 | 위치 |
-|---|---|
-| 앱 | `pm2 logs hypepig` (`/root/.pm2/logs/hypepig-*.log`) |
-| nginx 접속, 에러 | `/var/log/nginx/access.log`, `error.log` (날짜별로 압축 보관) |
-| DB 백업 | `/root/db-backups/backup.log` |
-| 정리 크론 | `/root/hypepig/cleanup-*.log` (로테이션 없음, 커지면 직접 비우기) |
+| 로그             | 위치                                                              |
+| ---------------- | ----------------------------------------------------------------- |
+| 앱               | `pm2 logs hypepig` (`/root/.pm2/logs/hypepig-*.log`)              |
+| nginx 접속, 에러 | `/var/log/nginx/access.log`, `error.log` (날짜별로 압축 보관)     |
+| DB 백업          | `/root/db-backups/backup.log`                                     |
+| 정리 크론        | `/root/hypepig/cleanup-*.log` (로테이션 없음, 커지면 직접 비우기) |
 
 ### 장애 대응
 
-| 증상 | 확인 순서 |
-|---|---|
-| 사이트 전체가 안 열림 | `pm2 status` → 멈춰 있으면 `pm2 restart hypepig` → `pm2 logs hypepig`로 원인 확인 → nginx 상태 `systemctl status nginx` |
-| 점검 페이지에서 안 넘어감 | `/var/www/hypepig/maintenance.flag`가 남아 있는지 확인 → `maintenance-off.sh` |
-| 배포 실패 | GitHub Actions 로그 확인. 사이트는 이전 버전으로 돌고 있음 |
-| 이미지가 안 보임 | `photo.hypewedding.kr` 주소를 직접 열어 보기 → Cloudflare, R2 상태 확인 |
-| 메일이 안 감 | `pm2 logs`에서 `[resend]` 에러 확인 → Resend 대시보드 발송 기록 |
-| 어드민 로그인 잠김 | 15분 기다리거나, 하위 계정은 master가 Account Setting에서 잠금 해제 |
+| 증상                      | 확인 순서                                                                                                               |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 사이트 전체가 안 열림     | `pm2 status` → 멈춰 있으면 `pm2 restart hypepig` → `pm2 logs hypepig`로 원인 확인 → nginx 상태 `systemctl status nginx` |
+| 점검 페이지에서 안 넘어감 | `/var/www/hypepig/maintenance.flag`가 남아 있는지 확인 → `maintenance-off.sh`                                           |
+| 배포 실패                 | GitHub Actions 로그 확인. 사이트는 이전 버전으로 돌고 있음                                                              |
+| 이미지가 안 보임          | `photo.hypewedding.kr` 주소를 직접 열어 보기 → Cloudflare, R2 상태 확인                                                 |
+| 메일이 안 감              | `pm2 logs`에서 `[resend]` 에러 확인 → Resend 대시보드 발송 기록                                                         |
+| 어드민 로그인 잠김        | 15분 기다리거나, 하위 계정은 master가 Account Setting에서 잠금 해제                                                     |
 
 ## 7. 기능별 구조
 
 ### 코드 구조
 
-| 경로 | 내용 |
-|---|---|
-| `app/` | 페이지와 API (`app/api/...`) |
-| `app/gatekeeper-7f3k9/` | 어드민 로그인, 대시보드 |
-| `components/` | 공용 컴포넌트, `components/admin/`은 어드민 화면 |
-| `lib/` | 공용 로직 (인증, 암호화, 이미지 처리, 입력 검증, R2, 메일) |
-| `lib/admin/` | 어드민 상품 저장 로직 |
-| `prisma/` | 스키마, 마이그레이션, seed |
-| `deploy/` | 배포, 백업, 점검 모드 스크립트, PM2 설정, nginx 설정 예시 |
-| `scripts/` | 크론이 쓰는 정리 스크립트 2개 |
-| `monitoring/` | 로컬 부하 테스트 도구 (k6, Prometheus, Grafana). 운영과 무관 |
-| `auth.ts`, `auth.config.ts` | 회원 로그인 설정 |
-| `middleware.ts`, `proxy.ts` | 요청 검사 (어드민 토큰, 온보딩, CSRF Origin 확인) |
+| 경로                        | 내용                                                         |
+| --------------------------- | ------------------------------------------------------------ |
+| `app/`                      | 페이지와 API (`app/api/...`)                                 |
+| `app/gatekeeper-7f3k9/`     | 어드민 로그인, 대시보드                                      |
+| `components/`               | 공용 컴포넌트, `components/admin/`은 어드민 화면             |
+| `lib/`                      | 공용 로직 (인증, 암호화, 이미지 처리, 입력 검증, R2, 메일)   |
+| `lib/admin/`                | 어드민 상품 저장 로직                                        |
+| `prisma/`                   | 스키마, 마이그레이션, seed                                   |
+| `deploy/` | 배포, 백업, 점검 모드 스크립트, PM2 설정, nginx 설정, 서버 초기 설정 |
+| `scripts/`                  | 크론이 쓰는 정리 스크립트 2개                                |
+| `monitoring/`               | 로컬 부하 테스트 도구 (k6, Prometheus, Grafana). 운영과 무관 |
+| `auth.ts`, `auth.config.ts` | 회원 로그인 설정                                             |
+| `middleware.ts`, `proxy.ts` | 요청 검사 (어드민 토큰, 온보딩, CSRF Origin 확인)            |
 
 ### 브랜드
 
@@ -228,10 +242,10 @@ bash /root/hypepig/deploy/maintenance-off.sh     # 끄기
 - 주소: `/gatekeeper-7f3k9` (일부러 짐작하기 어려운 주소, `/admin`은 없음)
 - 메뉴: 대시보드, 히어로 이미지(웨딩, 스냅), 상품(웨딩, 스냅), 회원, 계정 관리, 감사 기록, 내 계정
 
-| 계정 종류 | 저장 위치 | 로그인 | 권한 |
-|---|---|---|---|
-| 어드민 계정 | `Admin` 테이블 | 어드민 주소, 2시간 유지 | master: 전체 + 계정 관리 / manager: 계정 관리 제외 |
-| 매거진 관리 회원 | `User` 테이블, role = master | 일반 회원 로그인 | 매거진 작성, 리뷰 추천 지정, 리뷰와 댓글 관리 |
+| 계정 종류        | 저장 위치                    | 로그인                  | 권한                                               |
+| ---------------- | ---------------------------- | ----------------------- | -------------------------------------------------- |
+| 어드민 계정      | `Admin` 테이블               | 어드민 주소, 2시간 유지 | master: 전체 + 계정 관리 / manager: 계정 관리 제외 |
+| 매거진 관리 회원 | `User` 테이블, role = master | 일반 회원 로그인        | 매거진 작성, 리뷰 추천 지정, 리뷰와 댓글 관리      |
 
 - 두 종류 모두 `npm run seed`로 만들고 비밀번호는 `.env`에서 읽습니다
 - 변경 기록이 있는 어드민 계정은 삭제할 수 없고 비활성화만 됩니다. 비활성화하면 로그인 중이어도 바로 막힙니다
@@ -263,6 +277,28 @@ bash /root/hypepig/deploy/maintenance-off.sh     # 끄기
 - 목록 썸네일은 서버를 거치지 않고 R2에서 바로 받습니다
 - `robots.txt`, `sitemap.xml`은 `app/robots.ts`, `app/sitemap.ts`에서 만듭니다
 
+### 코드에 직접 적힌 외부 주소
+
+바꿔야 할 일이 생기면 아래 파일을 고칩니다. 같은 값이 여러 파일에 있으니 전부 바꾸세요.
+
+| 값 | 파일 |
+|---|---|
+| GA4 측정 ID (`G-42MJ74SYP4`) | `app/layout.tsx` |
+| 문의 Google 폼 (웨딩, 스냅) | `app/inquiry/_components/inquiry-client.tsx`, `app/contact/_components/contact-client.tsx`, `app/product/[id]/_components/wedding-detail.tsx`, `app/booking-process/_components/booking-process-client.tsx` |
+| WhatsApp, WeChat, LINE 링크 | `components/floating-contact-button.tsx`, `app/inquiry/_components/inquiry-client.tsx`, `app/review/_components/review-inquiry-sidebar.tsx` |
+| 연락 이메일 | `app/inquiry/_components/inquiry-client.tsx`, `app/partnership/_components/partnership-client.tsx`, `app/_components/home-footer.tsx` |
+| 인스타그램 | `app/product/[id]/_components/wedding-detail.tsx` |
+
+### 클라이언트와 정한 사항
+
+바꾸기 전에 클라이언트와 먼저 얘기해야 하는 것들입니다.
+
+- FAQ 문구는 클라이언트가 쓰던 원문 그대로입니다 (오타, 표현 포함). 임의로 고치지 않습니다
+- 어드민 manager 계정도 회원 개인정보 전체를 볼 수 있습니다. 의도된 설계이고, 대신 열람 기록이 감사 기록에 남습니다
+- 패키지 가격은 로그인한 회원에게만 보여줍니다
+- 비밀번호를 바꿔도 다른 기기 로그인은 끊지 않습니다
+- 파트너십 페이지(`/partnership`)는 "Coming Soon"으로 막아 둔 상태입니다. 실제 화면은 `app/partnership/_components/partnership-client.tsx`에 그대로 있고, 다시 열 때는 `app/partnership/page.tsx`의 Coming Soon 블록을 `<PartnershipClient />`로 바꾸면 됩니다
+
 ## 8. DB
 
 - 스키마: `prisma/schema.prisma`
@@ -277,21 +313,22 @@ bash /root/hypepig/deploy/maintenance-off.sh     # 끄기
 
 **알아둘 데이터 규칙**
 
-| 대상 | 내용 |
-|---|---|
-| `Review.location` / `Director.location` | 리뷰는 소문자(`jeju`), 작가는 첫 글자 대문자(`Jeju`) |
-| `Partner` | `name`은 관리용, `displayName`이 화면 표시용. 인스타 계정은 `PartnerInstagram`에 여러 개 |
-| `PackagePartner` | `order`로 패키지 안 파트너 순서. 포토그래퍼는 `Director`에서 오고 항상 맨 앞 |
-| `Addon` | 같은 `displayName`에 가격이 다른 버전이 `name`의 "(버전 N)"으로 구분됨 |
-| `Comment` | 삭제해도 행은 남기고 내용만 비움 (행을 지우면 답글까지 같이 지워짐) |
-| `AuditLog` | 앱에서 지울 수 없음, 어드민 계정 삭제를 막는 이유이기도 함 |
+| 대상                                    | 내용                                                                                     |
+| --------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `Review.location` / `Director.location` | 리뷰는 소문자(`jeju`), 작가는 첫 글자 대문자(`Jeju`)                                     |
+| `Partner`                               | `name`은 관리용, `displayName`이 화면 표시용. 인스타 계정은 `PartnerInstagram`에 여러 개 |
+| `PackagePartner`                        | `order`로 패키지 안 파트너 순서. 포토그래퍼는 `Director`에서 오고 항상 맨 앞             |
+| `Addon`                                 | 같은 `displayName`에 가격이 다른 버전이 `name`의 "(버전 N)"으로 구분됨                   |
+| `Comment`                               | 삭제해도 행은 남기고 내용만 비움 (행을 지우면 답글까지 같이 지워짐)                      |
+| `AuditLog`                              | 앱에서 지울 수 없음, 어드민 계정 삭제를 막는 이유이기도 함                               |
 
-## 9. 알려진 이슈와 남은 작업
+## 9. 남은 작업
 
 **우선 처리 권장**
 
 - 서버 Node.js가 20입니다(지원 종료). 22 이상으로 올려야 합니다
 - DB 백업을 실제로 복구해 보는 점검과 백업 실패 알림이 없습니다
+- 사이트가 멈춰도 알려주는 장치가 없습니다. 무료 외부 감시 서비스(예: UptimeRobot)로 메인 주소를 감시해 두길 권합니다
 
 **보안, 계정**
 
@@ -316,16 +353,3 @@ bash /root/hypepig/deploy/maintenance-off.sh     # 끄기
 
 - GitHub Actions의 `appleboy/ssh-action@master`가 버전 고정이 아닙니다
 - 외래키 일부에 인덱스가 없습니다 (지금 데이터 양에서는 영향 없음)
-
-## 10. 인계 체크리스트
-
-- [ ] 소스 코드 전달 (새 GitHub 저장소)
-- [ ] `.env` 전체 전달 (`ENCRYPTION_KEY`는 반드시 같은 값 유지)
-- [ ] 서버 SSH 접속 정보 전달
-- [ ] 새 저장소에 Actions secrets(`HOST`, `USERNAME`, `HYPE`) 등록
-- [ ] 서버 `/root/hypepig`의 git remote를 새 저장소로 변경, 새 저장소 배포 키 등록
-- [ ] 예전 저장소의 Actions secrets 삭제, 서버에서 예전 배포 키 제거
-- [ ] Cloudflare, 도메인, Google Cloud, GA4, Resend 권한 이전 (2장 표)
-- [ ] 인계자 어드민 계정(`dev`) 비활성화
-- [ ] 인수자 어드민 계정 생성
-- [ ] 인수자가 직접 배포 한 번, 되돌리기 한 번 해보기
