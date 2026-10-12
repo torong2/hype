@@ -599,7 +599,13 @@ function HeaderInner({ brand = 'hype-wedding' }: {
 
       {loginOpen && (<LoginModal onClose={() => {
                 setLoginOpen(false);
-                router.replace(pathname);
+                // 자동으로 창을 연 auth=1만 지우고 ?brand, ?section 같은 나머지 쿼리는 유지
+                // (예전엔 pathname으로만 바꿔서 쿼리가 다 지워지고 Snap 페이지가 Wedding으로 바뀌었음)
+                // scroll: false가 없으면 창을 닫을 때마다 페이지 맨 위로 이동함
+                const params = new URLSearchParams(searchParams.toString());
+                params.delete('auth');
+                const query = params.toString();
+                router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
             }}/>)}
 
       {toast && (<div style={{
