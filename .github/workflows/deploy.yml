@@ -10,6 +10,11 @@ on:
       - '*.md'
       - '.github/*.md'
 
+# 배포가 겹치면 두 번째는 앞의 것이 끝날 때까지 기다림 (서버의 deploy.sh도 flock으로 한 번 더 막음)
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -29,22 +34,5 @@ jobs:
             cd /root/hypepig
             git checkout -- package-lock.json
             git pull origin main
-            bash deploy/maintenance-on.sh
-            npm install
-            npx prisma db push
-            if [ -d .next/standalone/.next/cache/images ]; then
-              rm -rf /tmp/next-image-cache-backup
-              cp -r .next/standalone/.next/cache/images /tmp/next-image-cache-backup
-            fi
-            NODE_OPTIONS="--max-old-space-size=3072" npm run build
-            cp -r .next/static .next/standalone/.next/static
-            cp -r public .next/standalone/public
-            cp .env .next/standalone/.env
-            if [ -d /tmp/next-image-cache-backup ]; then
-              mkdir -p .next/standalone/.next/cache
-              cp -r /tmp/next-image-cache-backup .next/standalone/.next/cache/images
-              rm -rf /tmp/next-image-cache-backup
-            fi
-            pm2 restart hypepig
-            pm2 save
-            bash deploy/maintenance-off.sh
+            # 실제 배포 단계는 레포의 deploy/deploy.sh 하나에만 적어둠 (여기서 따로 관리하지 않음)
+            bash deploy/deploy.sh
