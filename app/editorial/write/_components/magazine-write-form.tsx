@@ -142,7 +142,7 @@ export default function MagazineWriteForm({
       if (coverFile) {
         const fd = new FormData();
         fd.append('cover', coverFile);
-        const imgRes = await fetch(`/editorial/${id}/images`, {
+        const imgRes = await fetch(`/api/magazine/${id}/images`, {
           method: 'POST',
           body: fd,
         });

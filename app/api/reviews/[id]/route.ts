@@ -102,9 +102,10 @@ export async function DELETE(request: NextRequest, props: {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     try {
-        // R2 파일 삭제가 실패해도 리뷰는 지움, 그 경우 파일만 저장소에 남고 화면에는 영향 없음
-        await Promise.all(review.images.map((img) => deleteFileFromR2(img.url).catch(() => { })));
+        // DB를 먼저 지우고 R2 파일은 그다음에 정리 (예전엔 R2를 먼저 지워서 DB 삭제가 실패하면 사진만 사라진 리뷰가 남았음)
+        // R2 삭제가 실패하면 파일만 저장소에 남고 화면에는 영향 없음
         await prisma.review.delete({ where: { id: reviewId } });
+        await Promise.all(review.images.map((img) => deleteFileFromR2(img.url).catch(() => { })));
         return NextResponse.json({ success: true });
     }
     catch (e) {

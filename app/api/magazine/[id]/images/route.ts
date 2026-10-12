@@ -5,6 +5,7 @@ import { auth } from '@/auth';
 import { isMagazineMaster } from '@/lib/magazine-auth';
 import { validateAndCompressImage, ImageProcessingError as ImageValidationError } from '@/lib/validate-image';
 import { checkRateLimit } from '@/lib/rate-limit';
+// 예전엔 /editorial/[id]/images에 있어서 미들웨어(/api/:path*)의 Origin 검사를 안 거쳤음, /api 아래로 옮김
 const R2_PUBLIC_BASE_URL = process.env.R2_PUBLIC_BASE_URL ?? '';
 function parseId(id: string): number | null {
     const n = Number(id);
@@ -14,7 +15,7 @@ function parseId(id: string): number | null {
 }
 async function processFile(file: File, idNum: number, tag: string): Promise<string> {
     const compress = await validateAndCompressImage(file);
-    const filename = `magazine_${tag}_${idNum}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.webp`;
+    const filename = `magazine_${tag}_${idNum}_${crypto.randomUUID()}.webp`;
     try {
         await uploadToR2(filename, compress);
     }
