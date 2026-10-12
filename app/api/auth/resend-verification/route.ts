@@ -21,6 +21,10 @@ export async function POST(request: NextRequest) {
         return badRequest('auth/resend-verification', 'email is required');
     }
     const email = b.email.trim().toLowerCase();
+    // IP 제한만 있으면 IP를 바꿔가며 남의 이메일로 계속 보내서 그 사람의 인증 코드를 계속 바꿔버릴 수 있어서 이메일 기준으로도 제한
+    if (!checkRateLimit(`resend-verification-email:${email}`, 3, 10 * 60 * 1000)) {
+        return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+    }
     const existingAccount = await prisma.user.findUnique({
         where: { email },
         select: { password: true },

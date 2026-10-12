@@ -7,6 +7,7 @@ import { contentSubTabs } from '@/lib/service-sub-tabs';
 import { productCardSelect, toProductCards } from '@/lib/product-card-data';
 import ProductSections from '../_components/product-sections';
 import HomeFooter from '../_components/home-footer';
+export const metadata: import('next').Metadata = { title: 'Wedding Photographers | HYPE WEDDING' };
 export default async function WeddingPage() {
     const [jejuRaw, seoulRaw] = await Promise.all([
         prisma.product.findMany({

@@ -8,6 +8,13 @@ import { productCardSelect, toProductCards } from '@/lib/product-card-data';
 import ProductSections from '../_components/product-sections';
 import { firstParam, type SearchParamValue } from '@/lib/search-params';
 import HomeFooter from '../_components/home-footer';
+export async function generateMetadata({ searchParams }: {
+    searchParams: Promise<{ section?: SearchParamValue }>;
+}): Promise<import('next').Metadata> {
+    const section = firstParam((await searchParams).section);
+    const brand = section?.includes('Casual') ? 'HYPE SNAP' : 'HYPE WEDDING';
+    return { title: section ? `${section} | ${brand}` : `All Products | HYPE WEDDING` };
+}
 export default async function ProductPage({ searchParams, }: {
     searchParams: Promise<{
         section?: SearchParamValue;
